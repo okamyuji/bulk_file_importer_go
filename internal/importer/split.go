@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"regexp"
 	"strings"
 	"unicode/utf8"
 
@@ -50,7 +51,7 @@ func splitCSV(ctx context.Context, r io.Reader, prefix string, size int, put Put
 
 	var s Split
 	var body strings.Builder
-	rows := 0
+	rows, breaks := 0, 0
 	flush := func() error {
 		key := fmt.Sprintf("%s/chunk_%06d.csv", prefix, len(s.Chunks))
 		if err := put(ctx, key, []byte(body.String()), storage.Object{}); err != nil {
@@ -58,11 +59,11 @@ func splitCSV(ctx context.Context, r io.Reader, prefix string, size int, put Put
 		}
 		s.Chunks = append(s.Chunks, Chunk{Key: key, Start: s.Total - int64(rows) + 1, End: s.Total})
 		body.Reset()
-		rows = 0
+		rows, breaks = 0, 0
 		return nil
 	}
 	for {
-		line, err := nextRow(lines)
+		line, err := nextRow(lines, breaks > 0)
 		if errors.Is(err, io.EOF) {
 			break
 		}
@@ -73,9 +74,12 @@ func splitCSV(ctx context.Context, r io.Reader, prefix string, size int, put Put
 			body.WriteString(header)
 		}
 		body.WriteString(line)
-		rows++
-		s.Total++
-		if rows == size || body.Len() >= maxChunkBytes {
+		if breaks == 0 {
+			rows++
+			s.Total++
+		}
+		breaks = fieldBreaks(line, breaks)
+		if breaks == 0 && rows == size || body.Len() >= maxChunkBytes {
 			if err := flush(); err != nil {
 				return Split{}, err
 			}
@@ -89,14 +93,32 @@ func splitCSV(ctx context.Context, r io.Reader, prefix string, size int, put Put
 	return s, nil
 }
 
-// nextRow 空でない次の行を返す。
-func nextRow(r *bufio.Reader) (string, error) {
+// openField 行末で閉じていない引用符つきの列。列の途中で区切ると、分割全体が解析できなくなる。
+var openField = regexp.MustCompile(`(?:^|,)"[^"]*(?:""[^"]*)*$`)
+
+// maxFieldBreaks 列は255字までなので、これより続く引用符は閉じ忘れとみなす。
+const maxFieldBreaks = 255
+
+// fieldBreaks 開いたままの列が、この行末までに何回改行したか。閉じていれば0。
+func fieldBreaks(line string, breaks int) int {
+	open := strings.Count(line, `"`)%2 == 0
+	if breaks == 0 {
+		open = openField.MatchString(line)
+	}
+	if !open || breaks >= maxFieldBreaks {
+		return 0
+	}
+	return breaks + 1
+}
+
+// nextRow 次の行を返す。引用符で囲んだ列の途中でなければ空行を飛ばす。
+func nextRow(r *bufio.Reader, inField bool) (string, error) {
 	for {
 		line, err := readLine(r)
 		if err != nil {
 			return "", err
 		}
-		if blank, err := blankLine(line); err != nil || !blank {
+		if blank, err := blankLine(line); err != nil || !blank || inField {
 			return line, err
 		}
 	}

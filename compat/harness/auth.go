@@ -186,6 +186,11 @@ func runAuth(c *client, secret string) {
 		c.do(fmt.Sprintf("header name bytes %d", n-9984), "GET", me, H{strings.Repeat("a", n-9984): "x"}, "")
 		c.do(fmt.Sprintf("header value bytes %d", n*8), "GET", me, H{"X-A": strings.Repeat("a", n*8)}, "")
 	}
+	many := H{}
+	for i := range 600 {
+		many[fmt.Sprintf("X-%d", i)] = "a"
+	}
+	c.do("600 headers", "GET", me, many, "")
 	for _, n := range []int{50000, 60000} {
 		c.do(fmt.Sprintf("two header values of %d", n), "GET", me, H{"X-A": strings.Repeat("a", n), "X-B": strings.Repeat("b", n)}, "")
 	}

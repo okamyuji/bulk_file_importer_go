@@ -168,3 +168,39 @@ func TestSplitStopsOnReadAndSaveFailures(t *testing.T) {
 		}
 	}
 }
+
+func TestQuotedFieldsStayInOneChunk(t *testing.T) {
+	for name, tc := range map[string]struct {
+		in     string
+		size   int
+		ranges [][2]int64
+	}{
+		"blank lines in the field":  {"1,x\n2,\"p\n\nq\"\n3,z\n", 2, [][2]int64{{1, 2}, {3, 3}}},
+		"closes and opens again":    {"\"p\nq\",\"r\ns\"\n3,z\n", 1, [][2]int64{{1, 1}, {2, 2}}},
+		"quotes that open no field": {"1,5\"\n2,\"a\"\"b\"\n3,\"\"\n", 1, [][2]int64{{1, 1}, {2, 2}, {3, 3}}},
+		"doubled quote at the end":  {"1,\"a\"\"\nb\"\n2,z\n", 1, [][2]int64{{1, 1}, {2, 2}}},
+		"255 more lines":            {"1,\"p\n" + strings.Repeat("q\n", 254) + "r\"\n2,z\n", 1, [][2]int64{{1, 1}, {2, 2}}},
+		"256 more lines":            {"1,\"p\n" + strings.Repeat("q\n", 255) + "2,z\n", 1, [][2]int64{{1, 1}, {2, 2}}},
+		"8 MB":                      {"1,\"p\n" + strings.Repeat(strings.Repeat("x", 1<<20-1)+"\n", 9), 1, [][2]int64{{1, 1}, {2, 2}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			saved, put := recorder()
+			s, err := splitCSV(t.Context(), strings.NewReader("a,b\n"+tc.in), "p", tc.size, put)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var ranges [][2]int64
+			var joined strings.Builder
+			for _, c := range s.Chunks {
+				ranges = append(ranges, [2]int64{c.Start, c.End})
+				joined.WriteString(strings.TrimPrefix(saved[c.Key], "a,b\n"))
+			}
+			if !reflect.DeepEqual(ranges, tc.ranges) || s.Total != tc.ranges[len(tc.ranges)-1][1] {
+				t.Errorf("ranges = %v, total = %d", ranges, s.Total)
+			}
+			if joined.String() != tc.in {
+				t.Error("the rows are not saved as they are")
+			}
+		})
+	}
+}
