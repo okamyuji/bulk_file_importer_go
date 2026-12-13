@@ -8,6 +8,8 @@ CSVと画像、動画をまとめて取り込むWebアプリケーションで�
 
 取り込める画像と動画は`image/jpeg`、`image/png`、`image/webp`、`video/mp4`、`video/quicktime`です。
 
+1つのCSVにすべての項目が同じ行が複数ある場合は、1件にまとめて保存します。`processed_rows`はまとめる前の行数です。同じ内容の取引を別々に残すときは売上の`memo`か仕訳の`description`に伝票番号などを入れて区別してください。
+
 ## Railsアプリとの互換性
 
 次の項目は元のRailsアプリと同じ結果になります。
