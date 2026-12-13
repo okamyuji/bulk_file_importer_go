@@ -75,6 +75,7 @@ func runImports(c *client, st *state) {
 	add("sales cr only", csv(strings.ReplaceAll(salesHeader+row(1), "\n", "\r")), kind("sales_record"))
 	add("sales long line", csv(salesHeader+row(1)+strings.Repeat("x", 1<<20)+"\n"), kind("sales_record"))
 	add("sales multiline memo at a boundary", csv(salesHeader+strings.Repeat(row(11), 1999)+"2026-01-01,C,P,1,1,1,\"a\n\nb\"\n"+row(12)+"bad\n"), kind("sales_record"))
+	add("sales memo that ends with a comma", csv(salesHeader+strings.Repeat(row(13), 1998)+"2026-01-01,C,P,1,1,1,\"Tokyo,\"\n\n2026-01-02,C,P,1,1,1,\"p\n\nq\"\n2026-01-03,C,P,5\",1,1,\"r\ns\"\n"+row(14)), kind("sales_record"))
 	add("sales chunk bytes", csv(salesHeader+strings.Repeat(strings.Repeat("x", 1<<20-1)+"\n", 9)+row(10)), kind("sales_record"))
 	add("sales unclosed quote", csv(salesHeader+"2026-01-01,C,P,1,1,1,\"m1\n"+row(2)+"2026-01-03,C,P,1,1,1,\"m3\"\n2026-01-04,C,P,1,1,1,\"a\nb\"\n"), kind("sales_record"))
 	add("sales cr inside lf", csv(salesHeader+"2026-01-01,C,P,1,1,1,m1\r2026-01-02,C,P,1,1,1,m2\n2026-01-03,C,P,1,1,1,m3\n"), kind("sales_record"))

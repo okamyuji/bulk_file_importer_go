@@ -179,6 +179,8 @@ func TestQuotedFieldsStayInOneChunk(t *testing.T) {
 		"closes and opens again":    {"\"p\nq\",\"r\ns\"\n3,z\n", 1, [][2]int64{{1, 1}, {2, 2}}},
 		"quotes that open no field": {"1,5\"\n2,\"a\"\"b\"\n3,\"\"\n", 1, [][2]int64{{1, 1}, {2, 2}, {3, 3}}},
 		"doubled quote at the end":  {"1,\"a\"\"\nb\"\n2,z\n", 1, [][2]int64{{1, 1}, {2, 2}}},
+		"fields that are closed":    {"\"Tokyo,\"\n\"a\"\",\",b\nx\"y,\"z\"\n\"a\" b,\"c,\"\n,\"\",\"\"\n5\",6\"\n", 1, [][2]int64{{1, 1}, {2, 2}, {3, 3}, {4, 4}, {5, 5}, {6, 6}}},
+		"quotes outside the field":  {"5\",\"p\nq\"\n\"p\nq\",5\"\n3,z\n", 1, [][2]int64{{1, 1}, {2, 2}, {3, 3}}},
 		"255 more lines":            {"1,\"p\n" + strings.Repeat("q\n", 254) + "r\"\n2,z\n", 1, [][2]int64{{1, 1}, {2, 2}}},
 		"256 more lines":            {"1,\"p\n" + strings.Repeat("q\n", 255) + "2,z\n", 1, [][2]int64{{1, 1}, {2, 2}}},
 		"8 MB":                      {"1,\"p\n" + strings.Repeat(strings.Repeat("x", 1<<20-1)+"\n", 9), 1, [][2]int64{{1, 1}, {2, 2}}},

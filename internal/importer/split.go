@@ -8,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"regexp"
 	"strings"
 	"unicode/utf8"
 
@@ -93,22 +92,32 @@ func splitCSV(ctx context.Context, r io.Reader, prefix string, size int, put Put
 	return s, nil
 }
 
-// openField 行末で閉じていない引用符つきの列。列の途中で区切ると、分割全体が解析できなくなる。
-var openField = regexp.MustCompile(`(?:^|,)"[^"]*(?:""[^"]*)*$`)
-
 // maxFieldBreaks 列は255字までなので、これより続く引用符は閉じ忘れとみなす。
 const maxFieldBreaks = 255
 
 // fieldBreaks 開いたままの列が、この行末までに何回改行したか。閉じていれば0。
 func fieldBreaks(line string, breaks int) int {
-	open := strings.Count(line, `"`)%2 == 0
-	if breaks == 0 {
-		open = openField.MatchString(line)
+	if breaks > 0 {
+		line = `"` + line
 	}
-	if !open || breaks >= maxFieldBreaks {
+	if !endsInField(line) || breaks >= maxFieldBreaks {
 		return 0
 	}
 	return breaks + 1
+}
+
+// endsInField 引用符つきの列が行末で閉じていないかどうか。列の途中で区切ると、分割全体が解析できなくなる。
+func endsInField(line string) bool {
+	for more := true; more; _, line, more = strings.Cut(line, ",") {
+		for strings.HasPrefix(line, `"`) {
+			_, rest, closed := strings.Cut(line[1:], `"`)
+			if !closed {
+				return true
+			}
+			line = rest
+		}
+	}
+	return false
 }
 
 // nextRow 次の行を返す。引用符で囲んだ列の途中でなければ空行を飛ばす。
