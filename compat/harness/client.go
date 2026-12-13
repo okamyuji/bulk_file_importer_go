@@ -151,16 +151,24 @@ var (
 )
 
 func normalize(s string) string {
-	if !utf8.ValidString(s) || len(s) > 20000 {
-		sum := sha256.Sum256([]byte(s))
-		return fmt.Sprintf("<%d bytes sha256=%s>", len(s), hex.EncodeToString(sum[:]))
+	if !utf8.ValidString(s) {
+		return digest(s)
 	}
 	s = jwtRe.ReplaceAllStringFunc(s, describeJWT)
 	s = uuidRe.ReplaceAllString(s, "<uuid>")
 	s = timeRe.ReplaceAllStringFunc(s, func(t string) string {
 		return regexp.MustCompile(`\d`).ReplaceAllString(t, "9")
 	})
-	return idemRe.ReplaceAllString(s, `$1"<hex>"`)
+	s = idemRe.ReplaceAllString(s, `$1"<hex>"`)
+	if len(s) > 20000 {
+		return digest(s)
+	}
+	return s
+}
+
+func digest(s string) string {
+	sum := sha256.Sum256([]byte(s))
+	return fmt.Sprintf("<%d bytes sha256=%s>", len(s), hex.EncodeToString(sum[:]))
 }
 
 var (

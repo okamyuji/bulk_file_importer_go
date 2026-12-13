@@ -75,7 +75,7 @@ func splitCSV(ctx context.Context, r io.Reader, prefix string, size int, put Put
 		body.WriteString(line)
 		rows++
 		s.Total++
-		if rows == size {
+		if rows == size || body.Len() >= maxChunkBytes {
 			if err := flush(); err != nil {
 				return Split{}, err
 			}
@@ -110,6 +110,9 @@ const (
 	maxHeaderBytes = 64 << 10
 	maxLineBytes   = 1 << 20
 )
+
+// maxChunkBytes ジョブは分割を丸ごとメモリに読むため、長い行が続くときは行数に達する前に区切る。
+const maxChunkBytes = 8 << 20
 
 // openCSV BOMを読み飛ばし、見出し行を返す。
 func openCSV(r io.Reader) (*bufio.Reader, string, error) {

@@ -78,7 +78,7 @@ func headerBytes(h map[string][]string) int {
 // oversizedHead URLかヘッダーが長すぎるかどうか。
 func oversizedHead(r *http.Request) bool {
 	path, query, _ := strings.Cut(r.RequestURI, "?")
-	if len(r.RequestURI) > maxURIBytes || len(path) > maxPathBytes || len(query) > maxQueryBytes || headerBytes(r.Header) > maxHeadersBytes {
+	if len(r.RequestURI) > maxURIBytes || len(path) > maxPathBytes || len(query) > maxQueryBytes || len(r.Host) > maxHeaderValueBytes {
 		return true
 	}
 	for name, values := range r.Header {
@@ -86,7 +86,9 @@ func oversizedHead(r *http.Request) bool {
 			return true
 		}
 	}
-	return false
+	// Goはr.HeaderからHostを除くが、Pumaは要求の行から末尾の空行までを数える。
+	total := len(r.Method+" "+r.RequestURI+" HTTP/1.1\r\nHost: "+r.Host+"\r\n\r\n") + headerBytes(r.Header)
+	return total > maxHeadersBytes
 }
 
 // parseParams クエリと本文を1つにまとめる。同じ名前は本文を優先する。

@@ -103,6 +103,23 @@ func TestLinesLongerThanTheLimitAreRejected(t *testing.T) {
 	}
 }
 
+func TestChunksAreLimitedByBytes(t *testing.T) {
+	_, put := recorder()
+	line := strings.Repeat("x", 1<<20-1) + "\n"
+	s, err := splitCSV(t.Context(), strings.NewReader("h\n"+strings.Repeat(line, 9)), "p", 2000, put)
+	if err != nil || len(s.Chunks) != 2 || s.Chunks[0].End != 8 || s.Chunks[1].Start != 9 {
+		t.Errorf("chunks = %+v, %v", s.Chunks, err)
+	}
+	s, err = splitCSV(t.Context(), strings.NewReader("h\n"+line[:len(line)-1-2]+"\n"+strings.Repeat(line, 8)), "p", 2000, put)
+	if err != nil || s.Chunks[0].End != 8 {
+		t.Errorf("exactly 8 MB with the header: %+v, %v", s.Chunks, err)
+	}
+	s, err = splitCSV(t.Context(), strings.NewReader("h\n"+line[:len(line)-1-3]+"\n"+strings.Repeat(line, 8)), "p", 2000, put)
+	if err != nil || s.Chunks[0].End != 9 {
+		t.Errorf("one byte less: %+v, %v", s.Chunks, err)
+	}
+}
+
 func TestLongHeaderWithLFIsReadWhole(t *testing.T) {
 	saved, put := recorder()
 	header := strings.Repeat("h", 60_000) + "\n"

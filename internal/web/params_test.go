@@ -134,13 +134,27 @@ func TestOversizedRequestHeadsAreRejected(t *testing.T) {
 		}
 	}
 	r := httptest.NewRequest(http.MethodGet, "/", nil)
-	r.Header = http.Header{"A": {long(57339)}, "B": {long(57339)}}
+	r.Host = long(81920)
 	if oversizedHead(r) {
-		t.Error("headers at the limit are rejected")
+		t.Error("a host at the limit is rejected")
 	}
-	r.Header.Set("B", long(57340))
+	r.Host = long(81921)
 	if !oversizedHead(r) {
-		t.Error("headers over the limit are accepted")
+		t.Error("a long host is accepted")
+	}
+	head := func(size int) *http.Request {
+		r := httptest.NewRequest(http.MethodGet, "/?q", nil)
+		r.Host, r.Header = "x", http.Header{"A": {long(60000)}}
+		rest := size - len("GET /?q HTTP/1.1\r\nHost: x\r\nA: \r\nB: \r\n\r\n") - 60000
+		r.Header.Set("B", long(rest))
+		return r
+	}
+	if oversizedHead(head(114688)) {
+		t.Error("a head at the limit is rejected")
+	}
+	r = head(114689)
+	if !oversizedHead(r) {
+		t.Error("a head over the limit is accepted")
 	}
 	w := httptest.NewRecorder()
 	(&Server{}).ServeHTTP(w, r)

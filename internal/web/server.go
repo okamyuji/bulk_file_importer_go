@@ -513,7 +513,9 @@ func recordID(s string) int64 {
 
 // Serve ctxが終わるまで待ち受け、処理中の要求を終えてから戻る。
 func (s *Server) Serve(ctx context.Context, addr string) error {
-	srv := &http.Server{Addr: addr, Handler: s, ReadHeaderTimeout: 30 * time.Second, IdleTimeout: 65 * time.Second}
+	srv := &http.Server{Addr: addr, Handler: s, ReadHeaderTimeout: 30 * time.Second, IdleTimeout: 65 * time.Second,
+		// Pumaは件数を制限しない。大きさはoversizedHeadで調べる。
+		MaxHeaderValueCount: maxHeadersBytes}
 	failed := make(chan error, 1)
 	go func() { failed <- srv.ListenAndServe() }()
 	s.log.Info(ctx, "listening on %s", addr)

@@ -186,6 +186,9 @@ func runAuth(c *client, secret string) {
 		c.do(fmt.Sprintf("header name bytes %d", n-9984), "GET", me, H{strings.Repeat("a", n-9984): "x"}, "")
 		c.do(fmt.Sprintf("header value bytes %d", n*8), "GET", me, H{"X-A": strings.Repeat("a", n*8)}, "")
 	}
+	for _, n := range []int{50000, 60000} {
+		c.do(fmt.Sprintf("two header values of %d", n), "GET", me, H{"X-A": strings.Repeat("a", n), "X-B": strings.Repeat("b", n)}, "")
+	}
 	for _, path := range []string{me, "/api/v1/file_imports/1", "/api/v1/file_imports/1/retry", "/api/v1/nope", "/nope"} {
 		c.json("broken query", "GET", path+"?a=%zz", c.vars["alice"], "")
 		c.json("broken query post", "POST", path+"?a=%zz", c.vars["alice"], "")
