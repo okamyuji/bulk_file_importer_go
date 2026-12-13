@@ -1106,6 +1106,70 @@ x-runtime: <float>
 
 {"error":"Invalid email or password."}
 
+### login json path
+POST /api/v1/sessions.json
+200
+cache-control: max-age=0, private, must-revalidate
+content-length: 73
+content-type: application/json; charset=utf-8
+etag: W/"3380a1bf82fd9d1b65661eb30b216ff4"
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=63072000; includeSubDomains
+vary: Origin
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+x-permitted-cross-domain-policies: none
+x-request-id: <uuid>
+x-runtime: <float>
+x-xss-protection: 0
+
+{"user":{"id":1,"email":"alice@example.com","name":"Alice"},"token":null}
+
+### login wrong json path
+POST /api/v1/sessions.json
+401
+cache-control: no-cache
+content-length: 38
+content-type: application/json; charset=utf-8
+strict-transport-security: max-age=63072000; includeSubDomains
+vary: Origin
+x-request-id: <uuid>
+x-runtime: <float>
+
+{"error":"Invalid email or password."}
+
+### login json path with garbage token
+POST /api/v1/sessions.json
+401
+cache-control: no-cache
+content-length: 43
+content-type: application/json; charset=utf-8
+strict-transport-security: max-age=63072000; includeSubDomains
+vary: Origin
+x-request-id: <uuid>
+x-runtime: <float>
+
+{"error":"Not enough or too many segments"}
+
+### login wrong json path while signed in
+POST /api/v1/sessions.json
+200
+cache-control: max-age=0, private, must-revalidate
+content-length: 72
+content-type: application/json; charset=utf-8
+etag: W/"be1508b5298ae565002fd5a60d14b8fe"
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=63072000; includeSubDomains
+vary: Origin
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+x-permitted-cross-domain-policies: none
+x-request-id: <uuid>
+x-runtime: <float>
+x-xss-protection: 0
+
+{"user":{"id":2,"email":"bob@example.com","name":"ボブ"},"token":null}
+
 ### sessions new
 GET /api/v1/sessions
 200

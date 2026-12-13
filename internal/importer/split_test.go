@@ -170,6 +170,7 @@ func TestSplitStopsOnReadAndSaveFailures(t *testing.T) {
 }
 
 func TestQuotedFieldsStayInOneChunk(t *testing.T) {
+	line := strings.Repeat("x", 1<<20-1) + "\n"
 	for name, tc := range map[string]struct {
 		in     string
 		size   int
@@ -183,7 +184,9 @@ func TestQuotedFieldsStayInOneChunk(t *testing.T) {
 		"quotes outside the field":  {"5\",\"p\nq\"\n\"p\nq\",5\"\n3,z\n", 1, [][2]int64{{1, 1}, {2, 2}, {3, 3}}},
 		"255 more lines":            {"1,\"p\n" + strings.Repeat("q\n", 254) + "r\"\n2,z\n", 1, [][2]int64{{1, 1}, {2, 2}}},
 		"256 more lines":            {"1,\"p\n" + strings.Repeat("q\n", 255) + "2,z\n", 1, [][2]int64{{1, 1}, {2, 2}}},
-		"8 MB":                      {"1,\"p\n" + strings.Repeat(strings.Repeat("x", 1<<20-1)+"\n", 9), 1, [][2]int64{{1, 1}, {2, 2}}},
+		"closed past 8 MB":          {"1,\"p\n" + strings.Repeat(line, 9) + "q\"\n2,z\n", 2000, [][2]int64{{1, 1}, {2, 2}}},
+		"open at 16 MB":             {"1,\"p\n" + line[9:] + strings.Repeat(line, 16), 1, [][2]int64{{1, 1}, {2, 2}}},
+		"open below 16 MB":          {"1,\"p\n" + line[10:] + strings.Repeat(line, 16), 1, [][2]int64{{1, 1}}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			saved, put := recorder()

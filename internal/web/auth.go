@@ -230,25 +230,53 @@ func (s *Server) signedIn(status int, u *store.User, aud string) *response {
 }
 
 func (s *Server) signIn(q *request) (*response, error) {
+	// 移植元のJWTの部品は、拡張子つきの経路ではトークンを発行せず、送られたトークンをパスワードより先に確かめる。
+	issues := q.path == "/api/v1/sessions"
+	check := s.checkPassword
+	if !issues && bearer(q.Request) != "" {
+		check = s.currentUser
+	}
+	user, err := check(q)
+	if e, ok := errors.AsType[unauthorized](err); ok {
+		return s.rejectSignIn(q, string(e)), nil
+	}
+	if e, ok := errors.AsType[badPassword](err); ok {
+		return s.rejectSignIn(q, badCredentials, string(e)), nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	audit.From(q.Context()).UserID = user.ID
+	s.log.Event(q.Context(), "auth.sign_in_success", "method", "password")
+	if !issues {
+		return jsonResponse(http.StatusOK, sessionJSON{User: presentUser(user)}), nil
+	}
+	return s.signedIn(http.StatusOK, user, q.Header.Get("JWT-AUD")), nil
+}
+
+// badPassword メールアドレスかパスワードが違う。値は監査ログに残す理由。
+type badPassword string
+
+func (e badPassword) Error() string { return string(e) }
+
+func (s *Server) checkPassword(q *request) (*store.User, error) {
 	input, _ := q.params["user"].(map[string]any)
 	if input["email"] == nil || input["email"] == false || strings.TrimSpace(scalarText(input["email"])) == "" && isScalar(input["email"]) {
-		return s.rejectSignIn(q, signInRequired), nil
+		return nil, unauthorized(signInRequired)
 	}
 	user, err := s.db.UserByEmail(q.Context(), normalizeEmail(scalarText(input["email"])))
 	if err != nil && !errors.Is(err, store.ErrNotFound) {
 		return nil, err
 	}
 	if err != nil || !present(input["password"]) {
-		return s.rejectSignIn(q, badCredentials, "not_found_in_database"), nil
+		return nil, badPassword("not_found_in_database")
 	}
 	password := scalarText(input["password"])
 	// bcryptはNULを挟んで繰り返したパスワードを元のパスワードと同じに扱う。
 	if strings.Contains(password, "\x00") || bcrypt.CompareHashAndPassword([]byte(user.EncryptedPassword), bcryptInput(password)) != nil {
-		return s.rejectSignIn(q, badCredentials, "invalid"), nil
+		return nil, badPassword("invalid")
 	}
-	audit.From(q.Context()).UserID = user.ID
-	s.log.Event(q.Context(), "auth.sign_in_success", "method", "password")
-	return s.signedIn(http.StatusOK, &user, q.Header.Get("JWT-AUD")), nil
+	return &user, nil
 }
 
 func (s *Server) rejectSignIn(q *request, message string, reasons ...string) *response {
