@@ -154,6 +154,9 @@ func TestReadCredentialsAcceptsOnlyPlainKeys(t *testing.T) {
 		"'" + plain + "' ":  plain,
 		"null":              "",
 		">-\n  " + plain:    "",
+		plain + `"`:         "",
+		`"` + plain:         "",
+		`"` + plain + "'":   "",
 		plain + "#def":      "",
 		plain + "-def":      "",
 		plain + " def":      "",
@@ -181,7 +184,7 @@ func TestLoadReadsRailsCredentials(t *testing.T) {
 	m := map[string]string{"RAILS_ENV": "production", "S3_BUCKET": "b", "FRONTEND_ORIGIN": "o", "RAILS_MASTER_KEY": hex.EncodeToString(key)}
 	want := hex.EncodeToString(key) + hex.EncodeToString(wrong)
 	secret := "secret_key_base: " + want + "\n"
-	pad := func(n int) string { return secret + "#" + strings.Repeat("a", n-len(secret)-1) }
+	pad := func(n int) string { return "#" + strings.Repeat("a", n-len(secret)-2) + "\n" + secret }
 	const main = "credentials.yml.enc"
 	for _, c := range [][2]string{
 		{main, marshaled("# aws:\n#   access_key_id: 123\n\n" + secret)},

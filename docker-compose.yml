@@ -31,7 +31,7 @@ services:
         body=
         # us-east-1はリージョンの指定を受け付けない。
         [ "$$AWS_REGION" = us-east-1 ] || body="<CreateBucketConfiguration><LocationConstraint>$$AWS_REGION</LocationConstraint></CreateBucketConfiguration>"
-        s3 -I 2>/dev/null || s3 -X PUT -d "$$body"
+        [ "$$(s3 -I -o /dev/null -w '%{http_code}' 2>/dev/null)" = 200 ] || s3 -X PUT -d "$$body"
     networks:
       - mysql8_default
 

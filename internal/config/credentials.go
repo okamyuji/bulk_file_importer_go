@@ -15,7 +15,7 @@ var (
 	errCredentials = errors.New("RAILS_MASTER_KEYで復号できません")
 	// 使うのは最上位の1項目だけなので、YAMLとして解析せず行の形で探す。
 	// YAMLの別の書き方を鍵と読み違えないように、Railsが作る英数字の鍵だけを受け付ける。
-	secretLine = regexp.MustCompile(`(?m)^secret_key_base:[ \t]+["']?([0-9A-Za-z]{30,})["']?[ \t]*(?:[ \t]#.*)?\r?$`)
+	secretLine = regexp.MustCompile(`(?m)^secret_key_base:[ \t]+([0-9A-Za-z]{30,}|"[0-9A-Za-z]{30,}"|'[0-9A-Za-z]{30,}')[ \t]*(?:[ \t]#.*)?\r?$`)
 )
 
 func readCredentials(body, masterKey string) (string, error) {
@@ -56,7 +56,7 @@ func readCredentials(body, masterKey string) (string, error) {
 	if m == nil {
 		return "", errors.New("secret_key_baseが30文字以上の英数字ではありません")
 	}
-	return string(m[1]), nil
+	return strings.Trim(string(m[1]), `"'`), nil
 }
 
 // unmarshalString RubyのMarshalが書いた文字列の中身を返す。エンコーディングの印Iは付かないことがある。

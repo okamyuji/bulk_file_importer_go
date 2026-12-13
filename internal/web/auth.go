@@ -58,6 +58,14 @@ func bearer(r *http.Request) string {
 	return ""
 }
 
+// audience JWT-AUDヘッダーの値。移植元は空のヘッダーとヘッダーなしを区別するため、なければnilを返す。
+func audience(r *http.Request) any {
+	if v := r.Header.Values("JWT-AUD"); len(v) > 0 {
+		return v[0]
+	}
+	return nil
+}
+
 func subject(c jwt.Claims) int64 {
 	switch v := c["sub"].(type) {
 	case string:
@@ -83,7 +91,7 @@ func (s *Server) currentUser(q *request) (*store.User, error) {
 	if claims["scp"] != "user" {
 		return nil, unauthorized("wrong scope")
 	}
-	if aud, _ := claims["aud"].(string); aud != q.Header.Get("JWT-AUD") || claims["aud"] != nil && aud == "" {
+	if claims["aud"] != audience(q.Request) {
 		return nil, unauthorized("wrong aud")
 	}
 	user, err := s.db.UserByID(q.Context(), subject(claims))
@@ -207,7 +215,7 @@ func (s *Server) signUp(q *request) (*response, error) {
 	}
 	audit.From(ctx).UserID = user.ID
 	s.log.Event(ctx, "auth.sign_up", "provider", "password")
-	return s.signedIn(http.StatusCreated, &user, ""), nil
+	return s.signedIn(http.StatusCreated, &user, nil), nil
 }
 
 func (s *Server) rejectSignUp(q *request, errs fieldErrors) *response {
@@ -224,7 +232,7 @@ func invalidResponse(details []string) *response {
 }
 
 // signedIn トークンを発行し、本文とヘッダーの両方で返す。
-func (s *Server) signedIn(status int, u *store.User, aud string) *response {
+func (s *Server) signedIn(status int, u *store.User, aud any) *response {
 	token := jwt.Issue(s.config.JWTSecret, u.ID, aud, time.Now())
 	return jsonResponse(status, sessionJSON{presentUser(u), &token}).set("Authorization", "Bearer "+token)
 }
@@ -251,7 +259,7 @@ func (s *Server) signIn(q *request) (*response, error) {
 	if !issues {
 		return jsonResponse(http.StatusOK, sessionJSON{User: presentUser(user)}), nil
 	}
-	return s.signedIn(http.StatusOK, user, q.Header.Get("JWT-AUD")), nil
+	return s.signedIn(http.StatusOK, user, audience(q.Request)), nil
 }
 
 // badPassword メールアドレスかパスワードが違う。値は監査ログに残す理由。

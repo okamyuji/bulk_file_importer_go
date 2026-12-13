@@ -109,6 +109,8 @@ func runAuth(c *client, secret string) {
 	c.json("login json path", "POST", ses+".json", "", `{"user":{"email":"alice@example.com","password":"password1"}}`)
 	c.json("login wrong json path", "POST", ses+".json", "", `{"user":{"email":"alice@example.com","password":"bad"}}`)
 	c.json("login json path with garbage token", "POST", ses+".json", "garbage", `{"user":{"email":"alice@example.com","password":"password1"}}`)
+	c.json("login wrong format param", "POST", ses+"?format=xml", "", `{"user":{"email":"alice@example.com","password":"bad"}}`)
+	c.do("me with empty aud", "GET", "/api/v1/me", H{"Accept": "application/json", "Authorization": "Bearer " + c.vars["bob"], "JWT-AUD": ""}, "")
 	c.json("login wrong json path while signed in", "POST", ses+".json", c.vars["bob"], `{"user":{"email":"alice@example.com","password":"bad"}}`)
 	c.json("sessions new", "GET", ses, "", "")
 	c.json("sessions new signed in", "GET", ses, c.vars["bob"], "")

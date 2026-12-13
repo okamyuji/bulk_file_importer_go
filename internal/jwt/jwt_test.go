@@ -68,7 +68,7 @@ func TestDecodeAcceptsValidTokens(t *testing.T) {
 
 func TestIssueMatchesWarden(t *testing.T) {
 	now := time.Unix(1_800_000_000, 0)
-	tok := Issue(key, 7, "", now)
+	tok := Issue(key, 7, nil, now)
 	parts := strings.Split(tok, ".")
 	if h, _ := base64.RawURLEncoding.DecodeString(parts[0]); string(h) != `{"alg":"HS256"}` {
 		t.Errorf("header = %s", h)

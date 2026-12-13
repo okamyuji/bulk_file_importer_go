@@ -1151,6 +1151,32 @@ x-runtime: <float>
 
 {"error":"Not enough or too many segments"}
 
+### login wrong format param
+POST /api/v1/sessions?format=xml
+401
+cache-control: no-cache
+content-length: 38
+content-type: application/json; charset=utf-8
+strict-transport-security: max-age=63072000; includeSubDomains
+vary: Origin
+x-request-id: <uuid>
+x-runtime: <float>
+
+{"error":"Invalid email or password."}
+
+### me with empty aud
+GET /api/v1/me
+401
+cache-control: no-cache
+content-length: 21
+content-type: application/json; charset=utf-8
+strict-transport-security: max-age=63072000; includeSubDomains
+vary: Origin
+x-request-id: <uuid>
+x-runtime: <float>
+
+{"error":"wrong aud"}
+
 ### login wrong json path while signed in
 POST /api/v1/sessions.json
 200
