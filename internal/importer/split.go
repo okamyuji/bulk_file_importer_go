@@ -78,7 +78,7 @@ func splitCSV(ctx context.Context, r io.Reader, prefix string, size int, put Put
 			s.Total++
 		}
 		breaks = fieldBreaks(line, breaks)
-		if breaks == 0 && rows == size || body.Len() >= maxChunkBytes {
+		if breaks == 0 && (rows == size || body.Len() >= maxChunkBytes) || body.Len() >= maxOpenChunkBytes {
 			if err := flush(); err != nil {
 				return Split{}, err
 			}
@@ -106,7 +106,7 @@ func fieldBreaks(line string, breaks int) int {
 	return breaks + 1
 }
 
-// endsInField 引用符つきの列が行末で閉じていないかどうか。列の途中で区切ると、分割全体が解析できなくなる。
+// endsInField 引用符つきの列が行末で閉じていないかどうか。
 func endsInField(line string) bool {
 	for more := true; more; _, line, more = strings.Cut(line, ",") {
 		for strings.HasPrefix(line, `"`) {
@@ -144,6 +144,9 @@ const (
 
 // maxChunkBytes ジョブは分割を丸ごとメモリに読むため、長い行が続くときは行数に達する前に区切る。
 const maxChunkBytes = 8 << 20
+
+// maxOpenChunkBytes 列の途中で区切ると分割全体が解析できなくなるため、列が閉じるまで待つ上限。
+const maxOpenChunkBytes = 16 << 20
 
 // openCSV BOMを読み飛ばし、見出し行を返す。
 func openCSV(r io.Reader) (*bufio.Reader, string, error) {

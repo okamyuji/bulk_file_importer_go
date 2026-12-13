@@ -58,6 +58,14 @@ func bearer(r *http.Request) string {
 	return ""
 }
 
+// audience JWT-AUDヘッダーの値。移植元は空のヘッダーとヘッダーなしを区別するため、なければnilを返す。
+func audience(r *http.Request) any {
+	if v := r.Header.Values("JWT-AUD"); len(v) > 0 {
+		return v[0]
+	}
+	return nil
+}
+
 func subject(c jwt.Claims) int64 {
 	switch v := c["sub"].(type) {
 	case string:
@@ -83,7 +91,7 @@ func (s *Server) currentUser(q *request) (*store.User, error) {
 	if claims["scp"] != "user" {
 		return nil, unauthorized("wrong scope")
 	}
-	if aud, _ := claims["aud"].(string); aud != q.Header.Get("JWT-AUD") || claims["aud"] != nil && aud == "" {
+	if claims["aud"] != audience(q.Request) {
 		return nil, unauthorized("wrong aud")
 	}
 	user, err := s.db.UserByID(q.Context(), subject(claims))
@@ -207,7 +215,7 @@ func (s *Server) signUp(q *request) (*response, error) {
 	}
 	audit.From(ctx).UserID = user.ID
 	s.log.Event(ctx, "auth.sign_up", "provider", "password")
-	return s.signedIn(http.StatusCreated, &user, ""), nil
+	return s.signedIn(http.StatusCreated, &user, nil), nil
 }
 
 func (s *Server) rejectSignUp(q *request, errs fieldErrors) *response {
@@ -224,31 +232,59 @@ func invalidResponse(details []string) *response {
 }
 
 // signedIn トークンを発行し、本文とヘッダーの両方で返す。
-func (s *Server) signedIn(status int, u *store.User, aud string) *response {
+func (s *Server) signedIn(status int, u *store.User, aud any) *response {
 	token := jwt.Issue(s.config.JWTSecret, u.ID, aud, time.Now())
 	return jsonResponse(status, sessionJSON{presentUser(u), &token}).set("Authorization", "Bearer "+token)
 }
 
 func (s *Server) signIn(q *request) (*response, error) {
+	// 移植元のJWTの部品は、拡張子つきの経路ではトークンを発行せず、送られたトークンをパスワードより先に確かめる。
+	issues := q.path == "/api/v1/sessions"
+	check := s.checkPassword
+	if !issues && bearer(q.Request) != "" {
+		check = s.currentUser
+	}
+	user, err := check(q)
+	if e, ok := errors.AsType[unauthorized](err); ok {
+		return s.rejectSignIn(q, string(e)), nil
+	}
+	if e, ok := errors.AsType[badPassword](err); ok {
+		return s.rejectSignIn(q, badCredentials, string(e)), nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	audit.From(q.Context()).UserID = user.ID
+	s.log.Event(q.Context(), "auth.sign_in_success", "method", "password")
+	if !issues {
+		return jsonResponse(http.StatusOK, sessionJSON{User: presentUser(user)}), nil
+	}
+	return s.signedIn(http.StatusOK, user, audience(q.Request)), nil
+}
+
+// badPassword メールアドレスかパスワードが違う。値は監査ログに残す理由。
+type badPassword string
+
+func (e badPassword) Error() string { return string(e) }
+
+func (s *Server) checkPassword(q *request) (*store.User, error) {
 	input, _ := q.params["user"].(map[string]any)
 	if input["email"] == nil || input["email"] == false || strings.TrimSpace(scalarText(input["email"])) == "" && isScalar(input["email"]) {
-		return s.rejectSignIn(q, signInRequired), nil
+		return nil, unauthorized(signInRequired)
 	}
 	user, err := s.db.UserByEmail(q.Context(), normalizeEmail(scalarText(input["email"])))
 	if err != nil && !errors.Is(err, store.ErrNotFound) {
 		return nil, err
 	}
 	if err != nil || !present(input["password"]) {
-		return s.rejectSignIn(q, badCredentials, "not_found_in_database"), nil
+		return nil, badPassword("not_found_in_database")
 	}
 	password := scalarText(input["password"])
 	// bcryptはNULを挟んで繰り返したパスワードを元のパスワードと同じに扱う。
 	if strings.Contains(password, "\x00") || bcrypt.CompareHashAndPassword([]byte(user.EncryptedPassword), bcryptInput(password)) != nil {
-		return s.rejectSignIn(q, badCredentials, "invalid"), nil
+		return nil, badPassword("invalid")
 	}
-	audit.From(q.Context()).UserID = user.ID
-	s.log.Event(q.Context(), "auth.sign_in_success", "method", "password")
-	return s.signedIn(http.StatusOK, &user, q.Header.Get("JWT-AUD")), nil
+	return &user, nil
 }
 
 func (s *Server) rejectSignIn(q *request, message string, reasons ...string) *response {

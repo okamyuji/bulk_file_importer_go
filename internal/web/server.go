@@ -180,11 +180,11 @@ func (s *Server) dispatch(q *request, badParams bool) (*response, error) {
 	if h == nil || !valid {
 		q.format = ""
 	}
-	if q.format == "" {
-		q.format = q.params.text("format")
-	}
 	if q.format == "" && q.jsonDefault {
 		q.format = "json"
+	}
+	if q.format == "" {
+		q.format = q.params.text("format")
 	}
 	// GETは画面用の経路がすべてのパスを受けるため、文字の検査が先になる。
 	if h == nil && (valid || q.Method != http.MethodGet && q.Method != http.MethodHead) {

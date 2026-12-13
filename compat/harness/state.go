@@ -10,6 +10,7 @@ import (
 	"log"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -17,6 +18,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	_ "github.com/go-sql-driver/mysql"
+
+	"github.com/okamyuji/bulk_file_importer_go/internal/queue"
 )
 
 type state struct {
@@ -102,14 +105,15 @@ func (s *state) markChunkFailed(importID, importStatus string) {
 
 var (
 	blobKeyRe = regexp.MustCompile(`\b[a-z0-9]{28}\b`)
+	jobIDRe   = regexp.MustCompile(`"provider_job_id":(\d+)`)
 	bcryptRe  = regexp.MustCompile(`\$2a\$\d\d\$\S{53}`)
 )
 
 func (s *state) dump(w io.Writer) {
 	for _, t := range appTables {
-		dumpTable(w, s.db, t, "ORDER BY id")
+		dumpTable(w, s.db, t, "ORDER BY id", asIs)
 	}
-	dumpTable(w, s.queue, "solid_queue_jobs", "ORDER BY class_name, id")
+	dumpTable(w, s.queue, "solid_queue_jobs", "WHERE class_name <> '"+queue.CleanupClass+"'", s.skipRecurring)
 	fmt.Fprintln(w, "### s3 objects")
 	ctx := context.Background()
 	var lines []string
@@ -125,8 +129,22 @@ func (s *state) dump(w io.Writer) {
 	fmt.Fprintln(w, strings.Join(lines, "\n"))
 }
 
-func dumpTable(w io.Writer, db *sql.DB, table, order string) {
-	rows := must(db.Query("SELECT * FROM " + table + " " + order))
+func asIs(line string) string { return line }
+
+// skipRecurring 定期実行のジョブは時刻しだいで途中に入り、後の番号をずらす。その分を詰める。
+func (s *state) skipRecurring(line string) string {
+	return jobIDRe.ReplaceAllStringFunc(line, func(m string) string {
+		id := must(strconv.Atoi(jobIDRe.FindStringSubmatch(m)[1]))
+		var n int
+		if err := s.queue.QueryRow("SELECT COUNT(*) FROM solid_queue_jobs WHERE class_name = ? AND id < ?", queue.CleanupClass, id).Scan(&n); err != nil {
+			log.Fatal(err)
+		}
+		return fmt.Sprintf(`"provider_job_id":%d`, id-n)
+	})
+}
+
+func dumpTable(w io.Writer, db *sql.DB, table, rest string, clean func(string) string) {
+	rows := must(db.Query("SELECT * FROM " + table + " " + rest))
 	defer rows.Close()
 	cols := must(rows.Columns())
 	fmt.Fprintf(w, "### table %s\n%s\n", table, strings.Join(cols, "|"))
@@ -159,7 +177,7 @@ func dumpTable(w io.Writer, db *sql.DB, table, order string) {
 				out[i] = normalize(blobKeyRe.ReplaceAllString(s, "<blobkey>"))
 			}
 		}
-		lines = append(lines, strings.Join(out, "|"))
+		lines = append(lines, clean(strings.Join(out, "|")))
 	}
 	if table == "sales_records" || table == "ledger_entries" || table == "solid_queue_jobs" {
 		slices.Sort(lines)

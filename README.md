@@ -4,9 +4,11 @@
 
 CSVと画像、動画をまとめて取り込むWebアプリケーションです。Railsで書かれた[bulk_file_importer](https://github.com/okamyuji/bulk_file_importer)と同じ動作をするようにGoで書きました。
 
-サーバーは受け取ったCSVを2000行または8MBごとに、画像と動画を8MBごとに分けてS3へ保存します。引用符で囲んだ改行入りの列は、8MBに達したときと255回を超えて改行したときを除いて、途中で区切りません。ワーカーは分けたデータを並行して処理し、CSVの行はMySQLに書き込み、画像と動画はS3の中で1つのファイルに戻します。処理の一部が失敗したときはその部分だけをやり直せるため、全体を送り直す必要はありません。
+サーバーは受け取ったCSVを2000行または8MBごとに、画像と動画を8MBごとに分けてS3へ保存します。引用符で囲んだ改行入りの列は、16MBに達したときと255回を超えて改行したときを除いて、途中で区切りません。ワーカーは分けたデータを並行して処理し、CSVの行はMySQLに書き込み、画像と動画はS3の中で1つのファイルに戻します。処理の一部が失敗したときはその部分だけをやり直せるため、全体を送り直す必要はありません。
 
 取り込める画像と動画は`image/jpeg`、`image/png`、`image/webp`、`video/mp4`、`video/quicktime`です。
+
+1つのCSVにすべての項目が同じ行が複数ある場合は、1件にまとめて保存します。`processed_rows`はまとめる前の行数です。同じ内容の取引を別々に残すときは売上の`memo`か仕訳の`description`に伝票番号などを入れて区別してください。
 
 ## Railsアプリとの互換性
 
@@ -74,7 +76,7 @@ make dev
 | `AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY` | `test`、`test` | `S3_ENDPOINT`に接続するときの資格情報です。`S3_ENDPOINT`がなければAWSの標準の手順で探し、既定値は使いません |
 | `FRONTEND_ORIGIN` | `http://localhost:5173` | CORSで許可するオリジンです。本番では必須です |
 | `SECRET_KEY_BASE` | なし | Cookieの暗号化に使う鍵です。本番ではこの変数か`RAILS_MASTER_KEY`が必須です |
-| `RAILS_MASTER_KEY` | なし | Railsの資格情報ファイルを復号する鍵です。作業ディレクトリの`config/credentials.yml.enc`か`config/credentials/production.yml.enc`を読みます |
+| `RAILS_MASTER_KEY` | なし | Railsの資格情報ファイルを復号する鍵です。作業ディレクトリの`config/credentials.yml.enc`か`config/credentials/production.yml.enc`を読みます。使える`secret_key_base`は、Railsが作るような30文字以上の英数字だけです |
 | `DEVISE_JWT_SECRET_KEY` | `SECRET_KEY_BASE`の値 | JWTの署名に使う鍵です |
 | `JOB_CONCURRENCY`、`JOB_THREADS` | CPUの数から算出 | 2つを掛けた数のジョブを同時に処理します |
 | `RAILS_MAX_THREADS`、`DB_POOL` | CPUの数から算出 | MySQLへの接続数の上限を決めます |

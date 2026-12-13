@@ -18,7 +18,20 @@ services:
     depends_on:
       s3:
         condition: service_healthy
-    command: ["-fsS", "-X", "PUT", "http://s3:4566/${S3_BUCKET:-bulk-file-importer-dev}"]
+    # Flociはバケットを署名のリージョンと鍵ごとに分けるため、アプリと同じ値で署名する。
+    environment:
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-test}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-test}
+      BUCKET_URL: http://s3:4566/${S3_BUCKET:-bulk-file-importer-dev}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        s3() { printf 'user = "%s:%s"' "$$AWS_ACCESS_KEY_ID" "$$AWS_SECRET_ACCESS_KEY" | curl -K - -fsS --aws-sigv4 "aws:amz:$$AWS_REGION:s3" "$$@" "$$BUCKET_URL"; }
+        body=
+        # us-east-1はリージョンの指定を受け付けない。
+        [ "$$AWS_REGION" = us-east-1 ] || body="<CreateBucketConfiguration><LocationConstraint>$$AWS_REGION</LocationConstraint></CreateBucketConfiguration>"
+        [ "$$(s3 -I -o /dev/null -w '%{http_code}' 2>/dev/null)" = 200 ] || s3 -X PUT -d "$$body"
     networks:
       - mysql8_default
 
