@@ -62,7 +62,7 @@ func sign(secret, unsigned string) []byte {
 	return m.Sum(nil)
 }
 
-// Issue 利用者のトークンを発行する。audが空ならnullにする。
+// Issue 利用者のトークンを発行する。audがnilならnullにする。
 func Issue(secret string, userID int64, aud any, now time.Time) string {
 	claims := struct {
 		Sub string `json:"sub"`
