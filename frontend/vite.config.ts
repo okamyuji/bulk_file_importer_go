@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 
-// Vite dev server. Proxies /api and /cable to the Rails app on :3000
+// Vite dev server. Proxies /api and /cable to the Go server on :3000
 // so the SPA can run same-origin relative URLs.
 export default defineConfig({
   plugins: [react(), tailwind()],

@@ -117,12 +117,9 @@ func (d *DB) UpsertRows(ctx context.Context, table string, columns []string, row
 				}
 				v = n.Int64()
 			case rubycompat.Decimal:
-				v = n.String()
-				// 移植元は非数と無限大を引用符なしでSQLに書くため、DBは列名として拒む。
-				if !n.IsFinite() {
-					values[k] = n.String()
-					continue
-				}
+				// 移植元と同じく引用符なしで書く。桁あふれ、非数、無限大を拒むときのエラーが文字列とは異なる。
+				values[k] = n.String()
+				continue
 			}
 			args = append(args, v)
 		}

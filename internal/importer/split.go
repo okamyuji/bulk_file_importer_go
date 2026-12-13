@@ -120,6 +120,10 @@ func openCSV(r io.Reader) (*bufio.Reader, string, error) {
 	} else if blank {
 		return nil, "", rubycompat.Errorf(InputError, "CSV is empty or has no header")
 	}
+	// CRは行の区切りとして扱わないため、ファイル全体が見出しになり0行で完了してしまう。
+	if strings.Contains(strings.TrimSuffix(strings.TrimSuffix(header, "\n"), "\r"), "\r") {
+		return nil, "", rubycompat.Errorf(InputError, "CSV lines must end with LF or CRLF")
+	}
 	return lines, header, nil
 }
 

@@ -19,8 +19,17 @@ import (
 	"github.com/okamyuji/bulk_file_importer_go/internal/railsfmt"
 )
 
-// maxFieldBytes ファイル以外の本文の上限。Rackのフォームの既定値と同じ。
-const maxFieldBytes = 4 << 20
+// 認証の前に解析するため、1つの要求が使う資源を移植元と同じ値で抑える。
+const (
+	maxBodyBytes   = 4 << 20
+	maxQueryDepth  = 100
+	maxFormDepth   = 32
+	maxJSONDepth   = 100
+	maxFormPairs   = 4096
+	maxParts       = 4095
+	maxFiles       = 127
+	maxFieldsBytes = 16 << 20
+)
 
 var errBadParams = errors.New("malformed parameters")
 
@@ -47,8 +56,8 @@ func (p params) text(key string) string {
 // parseParams クエリと本文を1つにまとめる。同じ名前は本文を優先する。
 func parseParams(r *http.Request) (p params, uploads []*upload, err error) {
 	p = params{}
-	if err := parseForm(p, r.URL.RawQuery); err != nil {
-		return nil, nil, err
+	if err := parseForm(p, r.URL.RawQuery, maxQueryDepth); err != nil {
+		return params{}, nil, err
 	}
 	body := params{}
 	mediaType, options, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
@@ -56,10 +65,7 @@ func parseParams(r *http.Request) (p params, uploads []*upload, err error) {
 	case "application/json", "text/x-json", "application/jsonrequest":
 		err = parseJSON(body, r.Body)
 	case "application/x-www-form-urlencoded":
-		var raw []byte
-		if raw, err = readField(r.Body); err == nil {
-			err = parseForm(body, string(raw))
-		}
+		err = parseFormBody(body, r.Body)
 	case "multipart/form-data":
 		uploads, err = parseMultipart(body, r.Body, options["boundary"])
 	}
@@ -72,16 +78,16 @@ func parseParams(r *http.Request) (p params, uploads []*upload, err error) {
 	return p, uploads, err
 }
 
-func readField(r io.Reader) ([]byte, error) {
-	raw, err := io.ReadAll(io.LimitReader(r, maxFieldBytes+1))
-	if err != nil || len(raw) > maxFieldBytes {
+func readField(r io.Reader, limit int) ([]byte, error) {
+	raw, err := io.ReadAll(io.LimitReader(r, int64(limit)+1))
+	if err != nil || len(raw) > limit {
 		return nil, errBadParams
 	}
 	return raw, nil
 }
 
 func parseJSON(p params, r io.Reader) error {
-	raw, err := readField(r)
+	raw, err := readField(r, maxBodyBytes)
 	if err != nil {
 		return err
 	}
@@ -100,6 +106,9 @@ func parseJSON(p params, r io.Reader) error {
 	if _, err := d.Token(); !errors.Is(err, io.EOF) {
 		return errBadParams
 	}
+	if jsonDepth(v) > maxJSONDepth {
+		return errBadParams
+	}
 	if m, ok := v.(map[string]any); ok {
 		for k, v := range m {
 			p[k] = v
@@ -110,7 +119,42 @@ func parseJSON(p params, r io.Reader) error {
 	return nil
 }
 
-func parseForm(p params, raw string) error {
+// jsonDepth 入れ子の深さ。Rubyのjsonと同じく、空の配列とオブジェクトは数えない。
+func jsonDepth(v any) int {
+	deepest := 0
+	switch v := v.(type) {
+	case []any:
+		if len(v) == 0 {
+			return 0
+		}
+		for _, e := range v {
+			deepest = max(deepest, jsonDepth(e))
+		}
+	case map[string]any:
+		if len(v) == 0 {
+			return 0
+		}
+		for _, e := range v {
+			deepest = max(deepest, jsonDepth(e))
+		}
+	default:
+		return 0
+	}
+	return deepest + 1
+}
+
+func parseFormBody(p params, r io.Reader) error {
+	raw, err := readField(r, maxBodyBytes)
+	if err != nil {
+		return err
+	}
+	if bytes.Count(raw, []byte("&")) >= maxFormPairs {
+		return errBadParams
+	}
+	return parseForm(p, string(raw), maxFormDepth)
+}
+
+func parseForm(p params, raw string, depth int) error {
 	for pair := range strings.SplitSeq(raw, "&") {
 		if pair == "" {
 			continue
@@ -126,15 +170,18 @@ func parseForm(p params, raw string) error {
 				return errBadParams
 			}
 		}
-		if err := assign(p, key, value); err != nil {
+		if err := assign(p, key, value, depth); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// assign user[email]のような名前を入れ子にして代入する。
-func assign(m map[string]any, key string, value any) error {
+// assign user[email]のような名前を入れ子にして代入する。depthは残りの深さ。
+func assign(m map[string]any, key string, value any, depth int) error {
+	if depth == 0 {
+		return errBadParams
+	}
 	name, rest := key, ""
 	if i := strings.Index(key, "["); i > 0 {
 		name, rest = key[:i], key[i:]
@@ -164,7 +211,7 @@ func assign(m map[string]any, key string, value any) error {
 			child = map[string]any{}
 			m[name] = child
 		}
-		return assign(child, inner+after, value)
+		return assign(child, inner+after, value, depth-1)
 	}
 	return nil
 }
@@ -198,12 +245,16 @@ func parseMultipart(p params, body io.Reader, boundary string) (uploads []*uploa
 		return nil, errBadParams
 	}
 	reader := multipart.NewReader(body, boundary)
-	for {
+	fieldBytes := maxFieldsBytes
+	for parts := 1; ; parts++ {
 		part, err := reader.NextRawPart()
 		if errors.Is(err, io.EOF) {
 			return uploads, nil
 		}
 		if err != nil {
+			return uploads, errBadParams
+		}
+		if parts > maxParts {
 			return uploads, errBadParams
 		}
 		disposition := part.Header.Get("Content-Disposition")
@@ -218,6 +269,9 @@ func parseMultipart(p params, body io.Reader, boundary string) (uploads []*uploa
 			if filename == "" {
 				continue
 			}
+			if len(uploads) == maxFiles {
+				return uploads, errBadParams
+			}
 			u, err := saveUpload(part, filename)
 			if err != nil {
 				return uploads, err
@@ -225,13 +279,14 @@ func parseMultipart(p params, body io.Reader, boundary string) (uploads []*uploa
 			uploads = append(uploads, u)
 			value = u
 		} else {
-			raw, err := readField(part)
+			raw, err := readField(part, fieldBytes)
 			if err != nil {
 				return uploads, err
 			}
+			fieldBytes -= len(raw)
 			value = string(raw)
 		}
-		if err := assign(p, m[1]+m[2], value); err != nil {
+		if err := assign(p, m[1]+m[2], value, maxFormDepth); err != nil {
 			return uploads, err
 		}
 	}

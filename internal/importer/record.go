@@ -21,6 +21,9 @@ const (
 
 const decimalScale = 2
 
+// maxDecimalExponent 小数の文字列は指数の分だけ0を並べるため、数文字の入力でもプロセスのメモリを使い切る。
+const maxDecimalExponent = 1000
+
 // Attr 1列分の値。Textは冪等キーの計算に使う丸め前の表記で、ValueはDBに書く値。
 type Attr struct {
 	Name  string
@@ -152,6 +155,10 @@ func (r *rowReader) decimal(name string, blankAsZero bool) rubycompat.Decimal {
 	d, err := rubycompat.ParseDecimal(s)
 	if err != nil {
 		r.fail(rowErrorf("%s is not a decimal: %s", name, inspect(raw)))
+		return d
+	}
+	if e := d.Exponent(); e > maxDecimalExponent || e < -maxDecimalExponent {
+		r.fail(rowErrorf("%s is out of range: %s", name, inspect(raw)))
 		return d
 	}
 	r.add(name, d.String(), d.Round(decimalScale))

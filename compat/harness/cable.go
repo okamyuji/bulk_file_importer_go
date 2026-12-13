@@ -85,6 +85,7 @@ func runCable(c *client, base string) {
 
 	session("no token", "", origin, v1, drain)
 	session("bad token", "?token=garbage", origin, v1, drain)
+	session("revoked token", "?token="+c.vars["revoked"], origin, v1, drain)
 	session("no origin", "?token="+alice, nil, v1, drain)
 	session("plain http origin", "?token="+alice, http.Header{"Origin": {base}}, v1, drain)
 	session("foreign origin", "?token="+alice, http.Header{"Origin": {"http://evil.example"}}, v1, drain)

@@ -107,13 +107,13 @@ func (d Decimal) String() string {
 	return sign + d.digits[:d.exp] + "." + d.digits[d.exp:]
 }
 
+// Exponent BigDecimal#exponent と同じ。0、無限大、NaNでは0を返す。
+func (d Decimal) Exponent() int { return d.exp }
+
 // Positive BigDecimal#positive? と同じ。
 func (d Decimal) Positive() bool {
 	return d.kind != nan && !d.neg && (d.kind == infinite || d.digits != "")
 }
-
-// IsFinite 無限大でもNaNでもないことを返す。
-func (d Decimal) IsFinite() bool { return d.kind == finite }
 
 // Round 小数点以下places桁に、0から遠い側へ四捨五入する。
 func (d Decimal) Round(places int) Decimal {

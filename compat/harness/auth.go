@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"strings"
 	"time"
 )
@@ -153,6 +154,7 @@ func runAuth(c *client, secret string) {
 	c.json("logout", "DELETE", ses, tmp, "")
 	c.json("me revoked", "GET", me, tmp, "")
 	c.json("logout revoked", "DELETE", ses, tmp, "")
+	c.vars["revoked"] = tmp
 	c.json("logout expired", "DELETE", ses, sign(secret, hs, claims("1", now-10)), "")
 	for _, suffix := range []string{".json", "/"} {
 		tmp = login("for logout "+suffix, `{"user":{"email":"alice@example.com","password":"password1"}}`)
@@ -169,6 +171,20 @@ func runAuth(c *client, secret string) {
 	tmp = login("for override", `{"user":{"email":"alice@example.com","password":"password1"}}`)
 	c.do("logout by method override", "POST", ses, H{"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json", "Authorization": "Bearer " + tmp}, "_method=delete")
 	c.do("logout by override header", "POST", ses, H{"X-Http-Method-Override": "DELETE", "Accept": "application/json", "Authorization": "Bearer " + tmp}, "")
+
+	const form = "application/x-www-form-urlencoded"
+	nested := func(depth int) string { return "a" + strings.Repeat("[b]", depth) + "=1" }
+	for _, n := range []int{99, 100} {
+		c.json(fmt.Sprintf("query depth %d", n), "POST", ses+"?"+nested(n), "", "")
+		c.json(fmt.Sprintf("json depth %d", n+1), "POST", ses, "", strings.Repeat(`{"a":`, n+1)+"1"+strings.Repeat("}", n+1))
+	}
+	for _, f := range [][2]string{{"depth 31", nested(31)}, {"depth 32", nested(32)}, {"4096 pairs", strings.Repeat("a=1&", 4095) + "a=1"}, {"4097 pairs", strings.Repeat("a=1&", 4096) + "a=1"}} {
+		c.do("form "+f[0], "POST", ses, H{"Content-Type": form, "Accept": "application/json"}, f[1])
+	}
+	for _, path := range []string{me, "/api/v1/file_imports/1", "/api/v1/file_imports/1/retry", "/api/v1/nope", "/nope"} {
+		c.json("broken query", "GET", path+"?a=%zz", c.vars["alice"], "")
+		c.json("broken query post", "POST", path+"?a=%zz", c.vars["alice"], "")
+	}
 
 	c.json("password new", "GET", pw+"/new", "", "")
 	c.json("password new signed in", "GET", pw+"/new", c.vars["alice"], "")

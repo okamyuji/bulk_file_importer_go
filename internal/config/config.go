@@ -85,11 +85,15 @@ func Load(lookup Lookup, root string) (Config, error) {
 	}
 	if c.SecretKeyBase == "" {
 		if c.Production {
+			if lookup.or("", "RAILS_MASTER_KEY") != "" {
+				return Config{}, errors.New("RAILS_MASTER_KEYで復号するsecret_key_baseがありません。config/credentials.yml.encを置くか、SECRET_KEY_BASEを設定してください")
+			}
 			return Config{}, errors.New("SECRET_KEY_BASEまたはRAILS_MASTER_KEY未設定")
 		}
 		c.SecretKeyBase = rand.Text()
 	}
-	c.JWTSecret = lookup.or(c.SecretKeyBase, "DEVISE_JWT_SECRET_KEY")
+	// 空の鍵で署名を検証すると、誰でも有効なトークンを作れる。
+	c.JWTSecret = cmp.Or(lookup.or("", "DEVISE_JWT_SECRET_KEY"), c.SecretKeyBase)
 	c.Concurrency, err = concurrency(lookup, "/sys/fs/cgroup", runtime.NumCPU())
 	return c, err
 }

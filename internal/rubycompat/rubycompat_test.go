@@ -105,14 +105,14 @@ func TestDecimalPositive(t *testing.T) {
 	}
 }
 
-func TestDecimalIsFinite(t *testing.T) {
-	for in, want := range map[string]bool{"1": true, "0": true, "-1": true, "Infinity": false, "-Infinity": false, "NaN": false} {
+func TestDecimalExponentMatchesBigDecimal(t *testing.T) {
+	for in, want := range map[string]int{"1e999": 1000, "1e-1000": -999, "120.50": 3, "0.05": -1, "0": 0, "Infinity": 0, "NaN": 0} {
 		d, err := ParseDecimal(in)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := d.IsFinite(); got != want {
-			t.Errorf("IsFinite(%s) = %v, want %v", in, got, want)
+		if got := d.Exponent(); got != want {
+			t.Errorf("Exponent(%s) = %d, want %d", in, got, want)
 		}
 	}
 }

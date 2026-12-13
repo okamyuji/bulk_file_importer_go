@@ -33,6 +33,8 @@ func TestSplitCSV(t *testing.T) {
 			[]Chunk{{Key: "p/chunk_000000.csv", Start: 1, End: 2}, {Key: "p/chunk_000001.csv", Start: 3, End: 3}}},
 		"exactly one chunk": {"h\n1\n2\n", map[string]string{"p/chunk_000000.csv": "h\n1\n2\n"}, []Chunk{{Key: "p/chunk_000000.csv", Start: 1, End: 2}}},
 		"header only":       {"h", map[string]string{}, nil},
+		"header with CR":    {"h\r", map[string]string{}, nil},
+		"CRLF":              {"h\r\n1\r\n", map[string]string{"p/chunk_000000.csv": "h\r\n1\r\n"}, []Chunk{{Key: "p/chunk_000000.csv", Start: 1, End: 1}}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			saved, put := recorder()
@@ -57,6 +59,8 @@ func TestSplitCSVErrors(t *testing.T) {
 		"h\nabc\xff\n":   "FileImport::InputError: CSV is not valid UTF-8",
 		"h\n \xffabc\n":  "FileImport::InputError: CSV is not valid UTF-8",
 		"h\na\xe3\x81\n": "FileImport::InputError: CSV is not valid UTF-8",
+		"h\xff\n1\n":     "FileImport::InputError: CSV is not valid UTF-8",
+		"h1,h2\rv,v\r":   "FileImport::InputError: CSV lines must end with LF or CRLF",
 	} {
 		_, put := recorder()
 		_, err := splitCSV(t.Context(), strings.NewReader(in), "p", 2, put)

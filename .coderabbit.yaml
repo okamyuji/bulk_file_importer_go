@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "ja-JP"
+reviews:
+  path_instructions:
+    - path: "internal/**"
+      instructions: |
+        元のRailsアプリと同じ応答、保存内容、ログを返すための実装です。Railsと同じ動作を、一般的なGoの作法と違うという理由で指摘しないでください。
+        次は利用者が受け入れたリスクです。修正を求める指摘は出さないでください。
+        - 分割ジョブの最後の試行で、残数を0にしたあと完了処理ジョブの登録だけが失敗すると、取り込みはprocessingのまま残る。
+          2回の失敗の直後にキュー用DBの障害が重なる場合に限られる。
+        - 同じ分割のジョブが同時に2つ動くと、負けた側が完了済みの分割をfailedに上書きし、残数が二重に減る。
+          同じジョブが同時に2つ動く場合に限られる。行は一意制約で重複しない。
+        - 最初のdb:prepareが表の作成中に止まると、次のdb:prepareは残りの表を作らずに成功する。
+        - 1つの接続が、識別子に余分な項目を足して同じ取り込みを重ねて購読できる。
+    - path: "compat/golden/**"
+      instructions: |
+        元のRailsアプリを動かして記録したデータです。内容を指摘しないでください。

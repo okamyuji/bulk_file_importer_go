@@ -1,12 +1,7 @@
-# React + TypeScript + Vite
+# フロントエンド
 
-This template provides a minimal setup to get React working in Vite with HMR.
+取り込みの登録、進捗、結果を表示する画面です。ReactとTypeScriptで書き、Viteでビルドします。
 
-Currently, two official plugins are available:
+開発サーバーは`/api`と`/cable`への要求を、`:3000`で動くGoのサーバーへ渡します。リポジトリのルートで`make dev`を実行すると、両方が起動します。
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+`pnpm build`は`dist`に出力します。本番のイメージではGoのサーバーがこのファイルを配信します。

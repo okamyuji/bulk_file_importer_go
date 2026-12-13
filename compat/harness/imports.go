@@ -72,6 +72,8 @@ func runImports(c *client, st *state) {
 	add("ledger invalid utf8", csv(ledgerHeader+"2026-01-01,100,10,0,\xff\xfe\n2026-01-02,100,10,0,ok\n"), kind("ledger_entry"))
 	add("sales shift_jis body", csv(salesHeader+"2026-01-01,C,P,1,1,1,\x93\x8c\x8b\x9e\n"), kind("sales_record"))
 	add("sales unusual values", csv(salesHeader+"2026-01-01,C,P,1,NaN,1,nan\n2026-01-02,C,P,1,Infinity,1,inf\n99999-01-02,C,P,1,1,1,far\n0000-01-02,C,P,1,1,1,zero\n2026-01-03,😀,P,1,1e3,1_000.5,emoji\n2026-01-04,C,P,+5,-0,.5,signs\n"), kind("sales_record"))
+	add("sales cr only", csv(strings.ReplaceAll(salesHeader+row(1), "\n", "\r")), kind("sales_record"))
+	add("sales huge exponents", csv(salesHeader+"2026-01-01,C,P,1,1e1000000,1,x\n2026-01-01,C,P,1,1,1e-1002,x\n2026-01-01,C,P,1,1e999,1,x\n2026-01-01,C,P,1,1e-1001,1,x\n"), kind("sales_record"))
 	add("sales malformed", csv(salesHeader+"2026-01-01,C,P,1,1,1,ok\n2026-01-01,C,P,1,1,1,\"open\n"), kind("sales_record"))
 	add("sales japanese name", part{"file", "売上 é ß.csv", "text/csv", salesHeader + row(8)}, kind("sales_record"))
 	add("sales percent name", part{"file", "C:\\dir\\a%20b.csv", "text/csv", salesHeader + row(9)}, kind("sales_record"))

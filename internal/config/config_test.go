@@ -32,6 +32,9 @@ func TestLoadProduction(t *testing.T) {
 	if c.JWTSecret != "base" || c.Port != "8080" || len(c.FrontendOrigins) != 2 || !c.Production || c.S3Endpoint != "" {
 		t.Errorf("config = %+v", c)
 	}
+	if c := load(t, t.TempDir(), map[string]string{"SECRET_KEY_BASE": "base", "DEVISE_JWT_SECRET_KEY": ""}); c.JWTSecret != "base" {
+		t.Errorf("an empty JWT secret gives %q", c.JWTSecret)
+	}
 	if c.StorageService != "amazon" || c.LogLevel != "info" {
 		t.Errorf("service = %s, level = %s", c.StorageService, c.LogLevel)
 	}
@@ -67,6 +70,8 @@ func TestLoadRejectsMissingProductionSettings(t *testing.T) {
 		"both":   {map[string]string{"RAILS_ENV": "production", "S3_BUCKET": " "}, "S3_BUCKET, FRONTEND_ORIGIN未設定"},
 		"origin": {map[string]string{"RAILS_ENV": "production", "S3_BUCKET": "b"}, "FRONTEND_ORIGIN未設定"},
 		"secret": {map[string]string{"RAILS_ENV": "production", "S3_BUCKET": "b", "FRONTEND_ORIGIN": "o"}, "SECRET_KEY_BASEまたはRAILS_MASTER_KEY未設定"},
+		"master key": {map[string]string{"RAILS_ENV": "production", "S3_BUCKET": "b", "FRONTEND_ORIGIN": "o", "RAILS_MASTER_KEY": "not-a-real-key"},
+			"RAILS_MASTER_KEYで復号するsecret_key_baseがありません。config/credentials.yml.encを置くか、SECRET_KEY_BASEを設定してください"},
 		"number": {map[string]string{"JOB_THREADS": "x"}, `JOB_THREADSは正の整数で指定してください: "x"`},
 	} {
 		if _, err := Load(env(c.env), t.TempDir()); err == nil || err.Error() != c.want {

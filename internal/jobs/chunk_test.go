@@ -105,3 +105,20 @@ func TestRowsAreNotSavedUnlessTheImportIsCountedDown(t *testing.T) {
 		t.Errorf("chunk = %+v, %v", c, err)
 	}
 }
+
+func TestSplittingFailureStoresOnlyTheErrorClass(t *testing.T) {
+	r, _ := newRunner(t)
+	f, _ := newChunk(t, r, 1)
+	if err := r.DB.UpdateImport(t.Context(), r.DB.App, f, store.Set{"status", store.Pending}); err != nil {
+		t.Fatal(err)
+	}
+
+	err := r.split(t.Context(), f.ID)
+
+	if err == nil {
+		t.Fatal("split succeeded without a source file")
+	}
+	if f, err := r.DB.Import(t.Context(), f.ID); err != nil || f.Status != store.Failed || text(f.ErrorMessage) != "ActiveRecord::RecordNotFound" {
+		t.Errorf("import = %s %q, %v", f.Status, text(f.ErrorMessage), err)
+	}
+}

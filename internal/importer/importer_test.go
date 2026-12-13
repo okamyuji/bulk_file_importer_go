@@ -5,6 +5,7 @@ import (
 	"errors"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -120,6 +121,32 @@ func TestClassifyMatchesRuby(t *testing.T) {
 		}
 		if err != nil || got.InputKind != c.OK[0] || got.ContentType != c.OK[1] {
 			t.Errorf("Classify(%.30q, %q, %s, %q) = %v, %v, want %v", c.Body, c.Name, c.Target, requested, got, err, c.OK)
+		}
+	}
+}
+
+func TestMapRowLimitsDecimalExponent(t *testing.T) {
+	row := map[string]string{"recorded_on": "2026-04-01", "customer_code": "C", "product_code": "P", "quantity": "1", "amount": "1"}
+	for price, want := range map[string]string{
+		"1e999": "", "1e-1001": "",
+		"1e1000":               `unit_price is out of range: "1e1000"`,
+		"1e-1002":              `unit_price is out of range: "1e-1002"`,
+		"1e1000000000":         `unit_price is out of range: "1e1000000000"`,
+		"1e100000000000000000": `unit_price is out of range: "1e100000000000000000"`,
+	} {
+		_, err := MapRow("sales_record", func(name string) *string {
+			v := row[name]
+			if name == "unit_price" {
+				v = price
+			}
+			return &v
+		}, "base", time.Now())
+		got := ""
+		if rowErr, ok := errors.AsType[*RowError](err); ok {
+			got = joined(rowErr.Messages)
+		}
+		if strings.TrimSpace(got) != want {
+			t.Errorf("%s: %q, want %q", price, got, want)
 		}
 	}
 }

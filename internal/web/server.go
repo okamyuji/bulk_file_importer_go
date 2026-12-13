@@ -299,8 +299,10 @@ func (s *Server) errorPage(q *request, err error) *response {
 		status = int(e)
 	} else if errors.Is(err, errInvalidMIME) {
 		status = http.StatusNotAcceptable
+	} else if errors.Is(err, store.ErrStale) {
+		status = http.StatusConflict
 	} else if q.Context().Err() == nil {
-		s.log.Error(q.Context(), "%s %s: %v", q.Method, q.path, err)
+		s.log.Error(q.Context(), "%s %s: %v", q.Method, strconv.QuoteToASCII(q.path), err)
 	}
 	format, _, err := q.negotiate()
 	if err != nil {

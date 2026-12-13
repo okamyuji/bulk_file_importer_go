@@ -40,10 +40,10 @@ format: ## GoとTypeScriptを整形する
 	gofmt -w cmd internal compat
 	pnpm --dir frontend format
 
-up: ## MinIOを起動する
+up: ## S3互換ストレージを起動する
 	docker compose up -d
 
-down: ## MinIOを停止する
+down: ## S3互換ストレージを停止する
 	docker compose down
 
 migrate: ## データベースとテーブルを作る

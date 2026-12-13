@@ -26,6 +26,7 @@ func TestUpsertRowsReportsRejectedValuesLikeRuby(t *testing.T) {
 		{"0", "-0.01", ""},
 		{"2147483648", "1", "2147483648 is out of range for ActiveModel::Type::Integer with limit 4 bytes"},
 		{"99999999999999999999", "NaN", "99999999999999999999 is out of range for ActiveModel::Type::Integer with limit 4 bytes"},
+		{"1", "1e999", "Mysql2::Error: Out of range value for column 'unit_price' at row 1"},
 		{"1", "NaN", "Mysql2::Error: Unknown column 'NaN' in 'field list'"},
 		{"1", "-Infinity", "Mysql2::Error: Unknown column 'Infinity' in 'field list'"},
 	} {

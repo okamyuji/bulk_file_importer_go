@@ -28,7 +28,7 @@ CSVと画像、動画をまとめて取り込むWebアプリケーションで�
 - Go 1.27以降
 - Node.js 22以降とpnpm
 - MySQL 8.0以降
-- Docker（S3互換ストレージのMinIOを動かします）
+- Docker（S3互換ストレージの[Floci](https://github.com/floci-io/floci)を動かします）
 
 ## 使い始める
 
@@ -71,9 +71,10 @@ make dev
 | `AWS_REGION` | `us-east-1` | S3のリージョンです |
 | `S3_BUCKET` | `bulk-file-importer-dev` | 保存先のバケットです。本番では必須です |
 | `S3_ENDPOINT` | `http://localhost:4566` | S3互換ストレージのURLです。本番では指定したときだけ使います |
+| `AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY` | `test`、`test` | `S3_ENDPOINT`に接続するときの資格情報です。`S3_ENDPOINT`がなければAWSの標準の手順で探し、既定値は使いません |
 | `FRONTEND_ORIGIN` | `http://localhost:5173` | CORSで許可するオリジンです。本番では必須です |
 | `SECRET_KEY_BASE` | なし | Cookieの暗号化に使う鍵です。本番ではこの変数か`RAILS_MASTER_KEY`が必須です |
-| `RAILS_MASTER_KEY` | なし | Railsの資格情報ファイル（`config/credentials`）を復号する鍵です |
+| `RAILS_MASTER_KEY` | なし | Railsの資格情報ファイルを復号する鍵です。作業ディレクトリの`config/credentials.yml.enc`か`config/credentials/production.yml.enc`を読みます |
 | `DEVISE_JWT_SECRET_KEY` | `SECRET_KEY_BASE`の値 | JWTの署名に使う鍵です |
 | `JOB_CONCURRENCY`、`JOB_THREADS` | CPUの数から算出 | 2つを掛けた数のジョブを同時に処理します |
 | `RAILS_MAX_THREADS`、`DB_POOL` | CPUの数から算出 | MySQLへの接続数の上限を決めます |
@@ -113,6 +114,8 @@ make build
 
 サーバー用の`web`とワーカー用の`worker`の2つのイメージができます。どちらにもシェルと`curl`が入っていないため、コンテナの中で`curl`を使うECSのヘルスチェックは動きません。ロードバランサーから`/up`を確認する設定に変えてください。
 
+イメージには資格情報ファイルを含めていません。`RAILS_MASTER_KEY`を使うときは、元のアプリの`config/credentials.yml.enc`をコンテナの`/app/config/credentials.yml.enc`にマウントしてください。`SECRET_KEY_BASE`を設定する場合、このファイルは不要です。
+
 Railsアプリのデプロイ設定を引き継ぐときは、コンテナのコマンドを次のように置き換えます。
 
 | Railsアプリ | このアプリ |
@@ -120,6 +123,21 @@ Railsアプリのデプロイ設定を引き継ぐときは、コンテナのコ
 | `bin/rails server` | `server` |
 | `bin/jobs` | `jobs` |
 | `ruby bin/rails db:prepare db:grant_app_user` | `db:prepare db:grant_app_user` |
+
+## Railsの部品に代わるコード
+
+元のアプリでRailsやgemが担っていた処理の一部を、このアプリは自前のコードで行います。gemの脆弱性修正は自動では入りません。次のgemに脆弱性情報が出たら、対応するパッケージにも同じ問題がないか確かめてください。
+
+| 元の部品 | 対応するパッケージ |
+|---|---|
+| Rack、Action Pack | `internal/web`、`internal/railscookie` |
+| Devise、devise-jwt、jwt | `internal/web`、`internal/jwt` |
+| Action Cable、Solid Cable | `internal/web`、`internal/cable` |
+| Solid Queue | `internal/queue` |
+| Active Storage、Marcel | `internal/store`、`internal/jobs`、`internal/marcel` |
+| csv | `internal/rcsv` |
+
+大きすぎる要求の扱いは元のアプリと一部で異なります。multipartの本文が上限を超えると、元のアプリは500を返しますが、このアプリは400を返します。JSONの本文は4MBまでしか受け付けません。
 
 ## ライセンス
 
