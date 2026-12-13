@@ -84,8 +84,28 @@ func TestLoadRejectsMissingProductionSettings(t *testing.T) {
 	}
 }
 
-// railsCredentials Railsのcredentials:editと同じ形式のファイルを作る。
-func railsCredentials(t *testing.T, key []byte, yaml string) string {
+// marshaled RubyのMarshalが書く文字列。credentials:editはバイナリ文字列を保存するため、エンコーディングの印は付かない。
+func marshaled(s string) string {
+	n := len(s)
+	size := []byte{byte(n + 5)}
+	switch {
+	case n > 0xffff:
+		size = []byte{3, byte(n), byte(n >> 8), byte(n >> 16)}
+	case n > 0xff:
+		size = []byte{2, byte(n), byte(n >> 8)}
+	case n > 122:
+		size = []byte{1, byte(n)}
+	}
+	return "\x04\b\"" + string(size) + s
+}
+
+// utf8Marshaled エンコーディングの印が付いた文字列。
+func utf8Marshaled(s string) string {
+	return "\x04\bI" + marshaled(s)[2:] + "\x06:\x06ET"
+}
+
+// encrypted Railsの秘密情報ファイルと同じ形式で暗号化する。
+func encrypted(t *testing.T, key []byte, plain string) string {
 	t.Helper()
 	block, err := aes.NewCipher(key)
 	if err != nil {
@@ -97,15 +117,61 @@ func railsCredentials(t *testing.T, key []byte, yaml string) string {
 	}
 	nonce := make([]byte, aead.NonceSize())
 	rand.Read(nonce)
-	size := []byte{byte(len(yaml) + 5)}
-	if len(yaml) > 122 {
-		size = []byte{2, byte(len(yaml)), byte(len(yaml) >> 8)}
-	}
-	marshaled := "\x04\bI\"" + string(size) + yaml + "\x06:\x06ET"
-	sealed := aead.Seal(nil, nonce, []byte(marshaled), nil)
+	sealed := aead.Seal(nil, nonce, []byte(plain), nil)
 	tag := len(sealed) - aead.Overhead()
 	encode := base64.StdEncoding.EncodeToString
 	return encode(sealed[:tag]) + "--" + encode(nonce) + "--" + encode(sealed[tag:])
+}
+
+func TestReadCredentialsRejectsBrokenMarshal(t *testing.T) {
+	key := make([]byte, 16)
+	rand.Read(key)
+	whole := marshaled("secret_key_base: plain-words\n")
+	for name, plain := range map[string]string{
+		"empty":           "",
+		"not a string":    "\x04\bi\x06",
+		"no length":       "\x04\b\"",
+		"zero length":     "\x04\b\"\x00",
+		"negative length": "\x04\b\"\xfasecret_key_base: plain-words\n" + strings.Repeat("a", 300),
+		"cut in length":   "\x04\b\"\x02\x01",
+		"cut in body":     whole[:len(whole)-1],
+	} {
+		if got, err := readCredentials(encrypted(t, key, plain), hex.EncodeToString(key)); err != errCredentials {
+			t.Errorf("%s: got %q, %v", name, got, err)
+		}
+	}
+}
+
+func TestReadCredentialsAcceptsOnlyPlainKeys(t *testing.T) {
+	key := make([]byte, 16)
+	rand.Read(key)
+	plain := strings.ToLower(rand.Text()) + "Az09"
+	for line, want := range map[string]string{
+		plain:               plain,
+		plain + "\r":        plain,
+		plain + " \t# note": plain,
+		`"` + plain + `"`:   plain,
+		"'" + plain + "' ":  plain,
+		"null":              "",
+		">-\n  " + plain:    "",
+		plain + "#def":      "",
+		plain + "-def":      "",
+		plain + " def":      "",
+		plain[:29]:          "",
+		"# " + plain:        "",
+		"\nother: " + plain: "",
+		"x\nnested:\n  secret_key_base: " + plain: "",
+	} {
+		got, err := readCredentials(encrypted(t, key, marshaled("secret_key_base: "+line+"\n")), hex.EncodeToString(key))
+		if got != want || (err == nil) != (want != "") {
+			t.Errorf("%q: got %q, %v", line, got, err)
+		}
+	}
+	for _, empty := range []string{"\x04\b\"\x05", "\x04\b\"\x01\x00", marshaled("secret_key_base:" + plain)} {
+		if _, err := readCredentials(encrypted(t, key, empty), hex.EncodeToString(key)); err == nil || err == errCredentials {
+			t.Errorf("%q: got %v", empty, err)
+		}
+	}
 }
 
 func TestLoadReadsRailsCredentials(t *testing.T) {
@@ -113,23 +179,33 @@ func TestLoadReadsRailsCredentials(t *testing.T) {
 	rand.Read(key)
 	rand.Read(wrong)
 	m := map[string]string{"RAILS_ENV": "production", "S3_BUCKET": "b", "FRONTEND_ORIGIN": "o", "RAILS_MASTER_KEY": hex.EncodeToString(key)}
-	const secret = "secret_key_base: plain-words-for-the-test\n"
+	want := hex.EncodeToString(key) + hex.EncodeToString(wrong)
+	secret := "secret_key_base: " + want + "\n"
+	pad := func(n int) string { return secret + "#" + strings.Repeat("a", n-len(secret)-1) }
+	const main = "credentials.yml.enc"
 	for _, c := range [][2]string{
-		{"credentials.yml.enc", "# aws:\n#   access_key_id: 123\n\n" + secret},
-		{"credentials/production.yml.enc", secret},
+		{main, marshaled("# aws:\n#   access_key_id: 123\n\n" + secret)},
+		{"credentials/production.yml.enc", marshaled(secret)},
+		{main, marshaled(pad(122))},
+		{main, marshaled(pad(123))},
+		{main, marshaled(pad(255))},
+		{main, marshaled(pad(256))},
 		// 長さを表すバイトに改行と同じ10が入る。
-		{"credentials.yml.enc", secret + "#" + strings.Repeat("a", 522-len(secret)-1)},
+		{main, marshaled(pad(522))},
+		{main, marshaled(pad(70000))},
+		{main, utf8Marshaled(strings.TrimSpace(secret))},
+		{main, utf8Marshaled("# secret_key_base: old-words\n" + secret)},
 	} {
-		path, yaml := c[0], c[1]
+		path, plain := c[0], c[1]
 		dir := t.TempDir()
 		file := filepath.Join(dir, "config", path)
 		if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(file, []byte(railsCredentials(t, key, yaml)), 0o600); err != nil {
+		if err := os.WriteFile(file, []byte(encrypted(t, key, plain)), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		if c := load(t, dir, m); c.SecretKeyBase != "plain-words-for-the-test" || c.JWTSecret != c.SecretKeyBase {
+		if c := load(t, dir, m); c.SecretKeyBase != want || c.JWTSecret != c.SecretKeyBase {
 			t.Errorf("%s: secrets were not read: %+v", path, c)
 		}
 		m2 := map[string]string{"RAILS_ENV": "production", "S3_BUCKET": "b", "FRONTEND_ORIGIN": "o", "RAILS_MASTER_KEY": hex.EncodeToString(wrong)}
