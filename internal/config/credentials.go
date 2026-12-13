@@ -13,7 +13,7 @@ import (
 var (
 	errCredentials = errors.New("RAILS_MASTER_KEYで復号できません")
 	// 復号した中身はMarshalで包んだYAML。使うのは最上位の1項目だけなので行の形で探す。
-	secretLine = regexp.MustCompile(`(?m)^(?:.*\x04\bI".{1,5}?)?secret_key_base:[ \t]*["']?([^\s"'#]+)`)
+	secretLine = regexp.MustCompile(`(?m)(?:^|\A\x04\x08I"(?s:.{1,5}?))secret_key_base:[ \t]*["']?([^\s"'#]+)`)
 )
 
 func readCredentials(body, masterKey string) (string, error) {

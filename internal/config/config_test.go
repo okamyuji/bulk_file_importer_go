@@ -1,10 +1,14 @@
 package config
 
 import (
-	"crypto/md5"
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/rand"
+	"encoding/base64"
 	"encoding/hex"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -80,25 +84,55 @@ func TestLoadRejectsMissingProductionSettings(t *testing.T) {
 	}
 }
 
-// Railsのcredentials:editが書き出したファイル。
-const railsCredentials = "3DRVEnJl2bnPiB8kCEfGswW/gaGkTyWTO/c2vMu7a4JHKSBkcH4j40EcPJ1/ZsBS9jK9h6i2AMnusnPVSBCUH5oYX1G3RxvXBoW+GtLjjHEJtxA=--ce/Z8JBXEiLy4TMr--qJJuYho8IZMgYfcV6/vJLA=="
+// railsCredentials Railsのcredentials:editと同じ形式のファイルを作る。
+func railsCredentials(t *testing.T, key []byte, yaml string) string {
+	t.Helper()
+	block, err := aes.NewCipher(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	aead, err := cipher.NewGCM(block)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nonce := make([]byte, aead.NonceSize())
+	rand.Read(nonce)
+	size := []byte{byte(len(yaml) + 5)}
+	if len(yaml) > 122 {
+		size = []byte{2, byte(len(yaml)), byte(len(yaml) >> 8)}
+	}
+	marshaled := "\x04\bI\"" + string(size) + yaml + "\x06:\x06ET"
+	sealed := aead.Seal(nil, nonce, []byte(marshaled), nil)
+	tag := len(sealed) - aead.Overhead()
+	encode := base64.StdEncoding.EncodeToString
+	return encode(sealed[:tag]) + "--" + encode(nonce) + "--" + encode(sealed[tag:])
+}
 
 func TestLoadReadsRailsCredentials(t *testing.T) {
-	sum := md5.Sum([]byte("not-a-real-key"))
-	m := map[string]string{"RAILS_ENV": "production", "S3_BUCKET": "b", "FRONTEND_ORIGIN": "o", "RAILS_MASTER_KEY": hex.EncodeToString(sum[:])}
-	for _, path := range []string{"credentials.yml.enc", "credentials/production.yml.enc"} {
+	key, wrong := make([]byte, 16), make([]byte, 16)
+	rand.Read(key)
+	rand.Read(wrong)
+	m := map[string]string{"RAILS_ENV": "production", "S3_BUCKET": "b", "FRONTEND_ORIGIN": "o", "RAILS_MASTER_KEY": hex.EncodeToString(key)}
+	const secret = "secret_key_base: plain-words-for-the-test\n"
+	for _, c := range [][2]string{
+		{"credentials.yml.enc", "# aws:\n#   access_key_id: 123\n\n" + secret},
+		{"credentials/production.yml.enc", secret},
+		// 長さを表すバイトに改行と同じ10が入る。
+		{"credentials.yml.enc", secret + "#" + strings.Repeat("a", 522-len(secret)-1)},
+	} {
+		path, yaml := c[0], c[1]
 		dir := t.TempDir()
 		file := filepath.Join(dir, "config", path)
 		if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(file, []byte(railsCredentials), 0o600); err != nil {
+		if err := os.WriteFile(file, []byte(railsCredentials(t, key, yaml)), 0o600); err != nil {
 			t.Fatal(err)
 		}
 		if c := load(t, dir, m); c.SecretKeyBase != "plain-words-for-the-test" || c.JWTSecret != c.SecretKeyBase {
 			t.Errorf("%s: secrets were not read: %+v", path, c)
 		}
-		m2 := map[string]string{"RAILS_ENV": "production", "S3_BUCKET": "b", "FRONTEND_ORIGIN": "o", "RAILS_MASTER_KEY": "00000000000000000000000000000000"}
+		m2 := map[string]string{"RAILS_ENV": "production", "S3_BUCKET": "b", "FRONTEND_ORIGIN": "o", "RAILS_MASTER_KEY": hex.EncodeToString(wrong)}
 		if _, err := Load(env(m2), dir); err == nil {
 			t.Errorf("%s: a wrong master key must be rejected", path)
 		}
