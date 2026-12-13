@@ -120,3 +120,15 @@ func TestHasExtraIgnoresBlankColumns(t *testing.T) {
 		}
 	}
 }
+
+func TestHasUnclosedQuote(t *testing.T) {
+	for in, want := range map[string]bool{"a,b\n1,\"m\n2,n\n3,\"o\"\n": true, "a,b\n1,\"m\nn\"\n": false, "a,b\n1,\"m\"n\n": false, "a,b\n1\n": false} {
+		table, err := Parse(in, Liberal)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := table.HasUnclosedQuote(0); got != want {
+			t.Errorf("HasUnclosedQuote(%q) = %v", in, got)
+		}
+	}
+}

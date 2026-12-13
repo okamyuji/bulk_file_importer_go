@@ -74,6 +74,7 @@ func runImports(c *client, st *state) {
 	add("sales unusual values", csv(salesHeader+"2026-01-01,C,P,1,NaN,1,nan\n2026-01-02,C,P,1,Infinity,1,inf\n99999-01-02,C,P,1,1,1,far\n0000-01-02,C,P,1,1,1,zero\n2026-01-03,😀,P,1,1e3,1_000.5,emoji\n2026-01-04,C,P,+5,-0,.5,signs\n"), kind("sales_record"))
 	add("sales cr only", csv(strings.ReplaceAll(salesHeader+row(1), "\n", "\r")), kind("sales_record"))
 	add("sales long line", csv(salesHeader+row(1)+strings.Repeat("x", 1<<20)+"\n"), kind("sales_record"))
+	add("sales unclosed quote", csv(salesHeader+"2026-01-01,C,P,1,1,1,\"m1\n"+row(2)+"2026-01-03,C,P,1,1,1,\"m3\"\n2026-01-04,C,P,1,1,1,\"a\nb\"\n"), kind("sales_record"))
 	add("sales cr inside lf", csv(salesHeader+"2026-01-01,C,P,1,1,1,m1\r2026-01-02,C,P,1,1,1,m2\n2026-01-03,C,P,1,1,1,m3\n"), kind("sales_record"))
 	add("sales extra columns", csv(salesHeader+"2026-01-01,C,P,1,1,1,x,, \n2026-01-02,C,P,1,1,1,x,y\n2026-01-03,C,P,1,1\n"), kind("sales_record"))
 	add("sales huge exponents", csv(salesHeader+"2026-01-01,C,P,1,1e1000000,1,x\n2026-01-01,C,P,1,1,1e-1002,x\n2026-01-01,C,P,1,1e999,1,x\n2026-01-01,C,P,1,1e-1001,1,x\n"), kind("sales_record"))

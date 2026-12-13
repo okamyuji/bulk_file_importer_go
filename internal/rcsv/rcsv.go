@@ -44,6 +44,13 @@ func (t Table) HasExtra(row int) bool {
 	return slices.ContainsFunc(fields[min(len(t.Headers), len(fields)):], func(f *string) bool { return f != nil && !rubycompat.Blank(*f) })
 }
 
+// HasUnclosedQuote 閉じ忘れた引用符が後ろの行まで1つの列にまとめたかどうか。Liberalでは引用符が値に残る。
+func (t Table) HasUnclosedQuote(row int) bool {
+	return slices.ContainsFunc(t.Rows[row], func(f *string) bool {
+		return f != nil && strings.HasPrefix(*f, `"`) && strings.Contains(*f, "\n")
+	})
+}
+
 // MalformedError CSV::MalformedCSVErrorに当たる。
 type MalformedError struct {
 	Message string
