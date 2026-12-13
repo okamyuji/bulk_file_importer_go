@@ -1,0 +1,571 @@
+{"in":"","int":{"error":"n is blank"},"dec":{"error":"n is not a decimal: \"\""}}
+{"in":" ","int":{"error":"n is blank"},"dec":{"error":"n is not a decimal: \" \""}}
+{"in":"0","int":{"ok":"0"},"dec":{"ok":"0.0"}}
+{"in":"-0","int":{"ok":"0"},"dec":{"ok":"-0.0"}}
+{"in":"+5","int":{"ok":"5"},"dec":{"ok":"5.0"}}
+{"in":"-5","int":{"ok":"-5"},"dec":{"ok":"-5.0"}}
+{"in":"--5","int":{"error":"n is not an integer: \"--5\""},"dec":{"error":"n is not a decimal: \"--5\""}}
+{"in":"1_000","int":{"ok":"1000"},"dec":{"ok":"1000.0"}}
+{"in":"1__0","int":{"error":"n is not an integer: \"1__0\""},"dec":{"error":"n is not a decimal: \"1__0\""}}
+{"in":"_1","int":{"error":"n is not an integer: \"_1\""},"dec":{"error":"n is not a decimal: \"_1\""}}
+{"in":"1_","int":{"error":"n is not an integer: \"1_\""},"dec":{"ok":"1.0"}}
+{"in":"0d5","int":{"ok":"5"},"dec":{"ok":"0.0"}}
+{"in":"0D5","int":{"ok":"5"},"dec":{"ok":"0.0"}}
+{"in":"-0d5","int":{"ok":"-5"},"dec":{"ok":"-0.0"}}
+{"in":"0d_5","int":{"error":"n is not an integer: \"0d_5\""},"dec":{"error":"n is not a decimal: \"0d_5\""}}
+{"in":"0d","int":{"error":"n is not an integer: \"0d\""},"dec":{"error":"n is not a decimal: \"0d\""}}
+{"in":"0d5_","int":{"error":"n is not an integer: \"0d5_\""},"dec":{"error":"n is not a decimal: \"0d5_\""}}
+{"in":"0d0_5","int":{"ok":"5"},"dec":{"ok":"0.0"}}
+{"in":"0x1f","int":{"error":"n is not an integer: \"0x1f\""},"dec":{"error":"n is not a decimal: \"0x1f\""}}
+{"in":"0b11","int":{"error":"n is not an integer: \"0b11\""},"dec":{"error":"n is not a decimal: \"0b11\""}}
+{"in":"0o7","int":{"error":"n is not an integer: \"0o7\""},"dec":{"error":"n is not a decimal: \"0o7\""}}
+{"in":"010","int":{"ok":"10"},"dec":{"ok":"10.0"}}
+{"in":"1e3","int":{"error":"n is not an integer: \"1e3\""},"dec":{"ok":"1000.0"}}
+{"in":"1E3","int":{"error":"n is not an integer: \"1E3\""},"dec":{"ok":"1000.0"}}
+{"in":"1.5","int":{"error":"n is not an integer: \"1.5\""},"dec":{"ok":"1.5"}}
+{"in":".5","int":{"error":"n is not an integer: \".5\""},"dec":{"ok":"0.5"}}
+{"in":"5.","int":{"error":"n is not an integer: \"5.\""},"dec":{"ok":"5.0"}}
+{"in":"-.5","int":{"error":"n is not an integer: \"-.5\""},"dec":{"ok":"-0.5"}}
+{"in":"+.5","int":{"error":"n is not an integer: \"+.5\""},"dec":{"ok":"0.5"}}
+{"in":"1.5e-3","int":{"error":"n is not an integer: \"1.5e-3\""},"dec":{"ok":"0.0015"}}
+{"in":"1e","int":{"error":"n is not an integer: \"1e\""},"dec":{"error":"n is not a decimal: \"1e\""}}
+{"in":"e5","int":{"error":"n is not an integer: \"e5\""},"dec":{"error":"n is not a decimal: \"e5\""}}
+{"in":"1,000","int":{"error":"n is not an integer: \"1,000\""},"dec":{"error":"n is not a decimal: \"1,000\""}}
+{"in":"１","int":{"error":"n is not an integer: \"１\""},"dec":{"error":"n is not a decimal: \"１\""}}
+{"in":" 12 ","int":{"ok":"12"},"dec":{"ok":"12.0"}}
+{"in":"1 2","int":{"error":"n is not an integer: \"1 2\""},"dec":{"error":"n is not a decimal: \"1 2\""}}
+{"in":"\t3\n","int":{"ok":"3"},"dec":{"ok":"3.0"}}
+{"in":"3\u0000","int":{"ok":"3"},"dec":{"ok":"3.0"}}
+{"in":"NaN","int":{"error":"n is not an integer: \"NaN\""},"dec":{"ok":"NaN"}}
+{"in":"nan","int":{"error":"n is not an integer: \"nan\""},"dec":{"error":"n is not a decimal: \"nan\""}}
+{"in":"Infinity","int":{"error":"n is not an integer: \"Infinity\""},"dec":{"ok":"Infinity"}}
+{"in":"-Infinity","int":{"error":"n is not an integer: \"-Infinity\""},"dec":{"ok":"-Infinity"}}
+{"in":"+Infinity","int":{"error":"n is not an integer: \"+Infinity\""},"dec":{"ok":"Infinity"}}
+{"in":"inf","int":{"error":"n is not an integer: \"inf\""},"dec":{"error":"n is not a decimal: \"inf\""}}
+{"in":"0.1","int":{"error":"n is not an integer: \"0.1\""},"dec":{"ok":"0.1"}}
+{"in":"0.10","int":{"error":"n is not an integer: \"0.10\""},"dec":{"ok":"0.1"}}
+{"in":"100","int":{"ok":"100"},"dec":{"ok":"100.0"}}
+{"in":"100.00","int":{"error":"n is not an integer: \"100.00\""},"dec":{"ok":"100.0"}}
+{"in":"0.001","int":{"error":"n is not an integer: \"0.001\""},"dec":{"ok":"0.001"}}
+{"in":"0.0000001","int":{"error":"n is not an integer: \"0.0000001\""},"dec":{"ok":"0.0000001"}}
+{"in":"123456789012345678901234567890","int":{"ok":"123456789012345678901234567890"},"dec":{"ok":"123456789012345678901234567890.0"}}
+{"in":"1.005","int":{"error":"n is not an integer: \"1.005\""},"dec":{"ok":"1.005"}}
+{"in":"2.675","int":{"error":"n is not an integer: \"2.675\""},"dec":{"ok":"2.675"}}
+{"in":"-2.675","int":{"error":"n is not an integer: \"-2.675\""},"dec":{"ok":"-2.675"}}
+{"in":"1e400","int":{"error":"n is not an integer: \"1e400\""},"dec":{"ok":"10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.0"}}
+{"in":"1e-400","int":{"error":"n is not an integer: \"1e-400\""},"dec":{"ok":"0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"}}
+{"in":"1_0.0_1","int":{"error":"n is not an integer: \"1_0.0_1\""},"dec":{"ok":"10.01"}}
+{"in":"1._5","int":{"error":"n is not an integer: \"1._5\""},"dec":{"error":"n is not a decimal: \"1._5\""}}
+{"in":"1_.5","int":{"error":"n is not an integer: \"1_.5\""},"dec":{"error":"n is not a decimal: \"1_.5\""}}
+{"in":"1e1_0","int":{"error":"n is not an integer: \"1e1_0\""},"dec":{"ok":"10000000000.0"}}
+{"in":"1e+5","int":{"error":"n is not an integer: \"1e+5\""},"dec":{"ok":"100000.0"}}
+{"in":"1e 5","int":{"error":"n is not an integer: \"1e 5\""},"dec":{"error":"n is not a decimal: \"1e 5\""}}
+{"in":"1d3","int":{"error":"n is not an integer: \"1d3\""},"dec":{"ok":"1000.0"}}
+{"in":"1D3","int":{"error":"n is not an integer: \"1D3\""},"dec":{"ok":"1000.0"}}
+{"in":"\\100","int":{"error":"n is not an integer: \"\\\\100\""},"dec":{"error":"n is not a decimal: \"\\\\100\""}}
+{"in":"¥100","int":{"error":"n is not an integer: \"¥100\""},"dec":{"error":"n is not a decimal: \"¥100\""}}
+{"in":"0.0","int":{"error":"n is not an integer: \"0.0\""},"dec":{"ok":"0.0"}}
+{"in":"-0.0","int":{"error":"n is not an integer: \"-0.0\""},"dec":{"ok":"-0.0"}}
+{"in":"-1e2","int":{"error":"n is not an integer: \"-1e2\""},"dec":{"ok":"-100.0"}}
+{"in":"00012","int":{"ok":"12"},"dec":{"ok":"12.0"}}
+{"in":"00.10","int":{"error":"n is not an integer: \"00.10\""},"dec":{"ok":"0.1"}}
+{"in":"999999999999999999999999999999999999999999999999999999999999","int":{"ok":"999999999999999999999999999999999999999999999999999999999999"},"dec":{"ok":"999999999999999999999999999999999999999999999999999999999999.0"}}
+{"in":"0.9999999999999999999999999999999999999999","int":{"error":"n is not an integer: \"0.9999999999999999999999999999999999999999\""},"dec":{"ok":"0.9999999999999999999999999999999999999999"}}
+{"in":"1e99999999999999999999","int":{"error":"n is not an integer: \"1e99999999999999999999\""},"dec":{"ok":"Infinity"}}
+{"in":"00-+E51","int":{"error":"n is not an integer: \"00-+E51\""},"dec":{"error":"n is not a decimal: \"00-+E51\""}}
+{"in":"00","int":{"ok":"0"},"dec":{"ok":"0.0"}}
+{"in":"5_++3","int":{"error":"n is not an integer: \"5_++3\""},"dec":{"error":"n is not a decimal: \"5_++3\""}}
+{"in":"E","int":{"error":"n is not an integer: \"E\""},"dec":{"error":"n is not a decimal: \"E\""}}
+{"in":"0953d-e","int":{"error":"n is not an integer: \"0953d-e\""},"dec":{"error":"n is not a decimal: \"0953d-e\""}}
+{"in":" 00090","int":{"ok":"90"},"dec":{"ok":"90.0"}}
+{"in":"Ee-","int":{"error":"n is not an integer: \"Ee-\""},"dec":{"error":"n is not a decimal: \"Ee-\""}}
+{"in":"3e_Ed01","int":{"error":"n is not an integer: \"3e_Ed01\""},"dec":{"error":"n is not a decimal: \"3e_Ed01\""}}
+{"in":"9.e55+","int":{"error":"n is not an integer: \"9.e55+\""},"dec":{"error":"n is not a decimal: \"9.e55+\""}}
+{"in":"+-E+","int":{"error":"n is not an integer: \"+-E+\""},"dec":{"error":"n is not a decimal: \"+-E+\""}}
+{"in":"-.d-","int":{"error":"n is not an integer: \"-.d-\""},"dec":{"error":"n is not a decimal: \"-.d-\""}}
+{"in":"+9_.","int":{"error":"n is not an integer: \"+9_.\""},"dec":{"error":"n is not a decimal: \"+9_.\""}}
+{"in":" e+-_3+","int":{"error":"n is not an integer: \" e+-_3+\""},"dec":{"error":"n is not a decimal: \" e+-_3+\""}}
+{"in":"d005+0E","int":{"error":"n is not an integer: \"d005+0E\""},"dec":{"error":"n is not a decimal: \"d005+0E\""}}
+{"in":"00E++E._","int":{"error":"n is not an integer: \"00E++E._\""},"dec":{"error":"n is not a decimal: \"00E++E._\""}}
+{"in":"00 310","int":{"error":"n is not an integer: \"00 310\""},"dec":{"error":"n is not a decimal: \"00 310\""}}
+{"in":"E-E1","int":{"error":"n is not an integer: \"E-E1\""},"dec":{"error":"n is not a decimal: \"E-E1\""}}
+{"in":"-E9E-","int":{"error":"n is not an integer: \"-E9E-\""},"dec":{"error":"n is not a decimal: \"-E9E-\""}}
+{"in":"_-9E ","int":{"error":"n is not an integer: \"_-9E \""},"dec":{"error":"n is not a decimal: \"_-9E \""}}
+{"in":"1d00E 3E","int":{"error":"n is not an integer: \"1d00E 3E\""},"dec":{"error":"n is not a decimal: \"1d00E 3E\""}}
+{"in":"00 ","int":{"ok":"0"},"dec":{"ok":"0.0"}}
+{"in":"00 . .0","int":{"error":"n is not an integer: \"00 . .0\""},"dec":{"error":"n is not a decimal: \"00 . .0\""}}
+{"in":" +0E","int":{"error":"n is not an integer: \" +0E\""},"dec":{"error":"n is not a decimal: \" +0E\""}}
+{"in":"00_1-1e","int":{"error":"n is not an integer: \"00_1-1e\""},"dec":{"error":"n is not a decimal: \"00_1-1e\""}}
+{"in":"+31 00-","int":{"error":"n is not an integer: \"+31 00-\""},"dec":{"error":"n is not a decimal: \"+31 00-\""}}
+{"in":"00e 3e","int":{"error":"n is not an integer: \"00e 3e\""},"dec":{"error":"n is not a decimal: \"00e 3e\""}}
+{"in":"E9+9-5","int":{"error":"n is not an integer: \"E9+9-5\""},"dec":{"error":"n is not a decimal: \"E9+9-5\""}}
+{"in":"_-+_eE-","int":{"error":"n is not an integer: \"_-+_eE-\""},"dec":{"error":"n is not a decimal: \"_-+_eE-\""}}
+{"in":"+3199","int":{"ok":"3199"},"dec":{"ok":"3199.0"}}
+{"in":"11-.00","int":{"error":"n is not an integer: \"11-.00\""},"dec":{"error":"n is not a decimal: \"11-.00\""}}
+{"in":" d_ 5E","int":{"error":"n is not an integer: \" d_ 5E\""},"dec":{"error":"n is not a decimal: \" d_ 5E\""}}
+{"in":"+d15.5.","int":{"error":"n is not an integer: \"+d15.5.\""},"dec":{"error":"n is not a decimal: \"+d15.5.\""}}
+{"in":"-3-","int":{"error":"n is not an integer: \"-3-\""},"dec":{"error":"n is not a decimal: \"-3-\""}}
+{"in":"00-199e+","int":{"error":"n is not an integer: \"00-199e+\""},"dec":{"error":"n is not a decimal: \"00-199e+\""}}
+{"in":"33-ee.","int":{"error":"n is not an integer: \"33-ee.\""},"dec":{"error":"n is not a decimal: \"33-ee.\""}}
+{"in":"3","int":{"ok":"3"},"dec":{"ok":"3.0"}}
+{"in":"09.eeE9","int":{"error":"n is not an integer: \"09.eeE9\""},"dec":{"error":"n is not a decimal: \"09.eeE9\""}}
+{"in":"0E","int":{"error":"n is not an integer: \"0E\""},"dec":{"error":"n is not a decimal: \"0E\""}}
+{"in":"00- d9+","int":{"error":"n is not an integer: \"00- d9+\""},"dec":{"error":"n is not a decimal: \"00- d9+\""}}
+{"in":"001E","int":{"error":"n is not an integer: \"001E\""},"dec":{"error":"n is not a decimal: \"001E\""}}
+{"in":"5d0","int":{"error":"n is not an integer: \"5d0\""},"dec":{"ok":"5.0"}}
+{"in":"d00009_","int":{"error":"n is not an integer: \"d00009_\""},"dec":{"error":"n is not a decimal: \"d00009_\""}}
+{"in":"d-5003","int":{"error":"n is not an integer: \"d-5003\""},"dec":{"error":"n is not a decimal: \"d-5003\""}}
+{"in":"90","int":{"ok":"90"},"dec":{"ok":"90.0"}}
+{"in":"-e5- 31","int":{"error":"n is not an integer: \"-e5- 31\""},"dec":{"error":"n is not a decimal: \"-e5- 31\""}}
+{"in":"e 010","int":{"error":"n is not an integer: \"e 010\""},"dec":{"error":"n is not a decimal: \"e 010\""}}
+{"in":"e5.","int":{"error":"n is not an integer: \"e5.\""},"dec":{"error":"n is not a decimal: \"e5.\""}}
+{"in":"-0d30e","int":{"error":"n is not an integer: \"-0d30e\""},"dec":{"error":"n is not a decimal: \"-0d30e\""}}
+{"in":"d---","int":{"error":"n is not an integer: \"d---\""},"dec":{"error":"n is not a decimal: \"d---\""}}
+{"in":"e+","int":{"error":"n is not an integer: \"e+\""},"dec":{"error":"n is not a decimal: \"e+\""}}
+{"in":"1","int":{"ok":"1"},"dec":{"ok":"1.0"}}
+{"in":"9","int":{"ok":"9"},"dec":{"ok":"9.0"}}
+{"in":"3+ 0-3-","int":{"error":"n is not an integer: \"3+ 0-3-\""},"dec":{"error":"n is not a decimal: \"3+ 0-3-\""}}
+{"in":"11E","int":{"error":"n is not an integer: \"11E\""},"dec":{"error":"n is not a decimal: \"11E\""}}
+{"in":"00ed_00d","int":{"error":"n is not an integer: \"00ed_00d\""},"dec":{"error":"n is not a decimal: \"00ed_00d\""}}
+{"in":"+.E_e","int":{"error":"n is not an integer: \"+.E_e\""},"dec":{"error":"n is not a decimal: \"+.E_e\""}}
+{"in":"31 99","int":{"error":"n is not an integer: \"31 99\""},"dec":{"error":"n is not a decimal: \"31 99\""}}
+{"in":". EE","int":{"error":"n is not an integer: \". EE\""},"dec":{"error":"n is not a decimal: \". EE\""}}
+{"in":"+.","int":{"error":"n is not an integer: \"+.\""},"dec":{"error":"n is not a decimal: \"+.\""}}
+{"in":"dd0","int":{"error":"n is not an integer: \"dd0\""},"dec":{"error":"n is not a decimal: \"dd0\""}}
+{"in":" 9e","int":{"error":"n is not an integer: \" 9e\""},"dec":{"error":"n is not a decimal: \" 9e\""}}
+{"in":"5d-Ed9","int":{"error":"n is not an integer: \"5d-Ed9\""},"dec":{"error":"n is not a decimal: \"5d-Ed9\""}}
+{"in":"e3-E0 ","int":{"error":"n is not an integer: \"e3-E0 \""},"dec":{"error":"n is not a decimal: \"e3-E0 \""}}
+{"in":"_E","int":{"error":"n is not an integer: \"_E\""},"dec":{"error":"n is not a decimal: \"_E\""}}
+{"in":"ee1.9","int":{"error":"n is not an integer: \"ee1.9\""},"dec":{"error":"n is not a decimal: \"ee1.9\""}}
+{"in":"5_e9","int":{"error":"n is not an integer: \"5_e9\""},"dec":{"error":"n is not a decimal: \"5_e9\""}}
+{"in":"11._+-","int":{"error":"n is not an integer: \"11._+-\""},"dec":{"error":"n is not a decimal: \"11._+-\""}}
+{"in":"e","int":{"error":"n is not an integer: \"e\""},"dec":{"error":"n is not a decimal: \"e\""}}
+{"in":"00d..-","int":{"error":"n is not an integer: \"00d..-\""},"dec":{"error":"n is not a decimal: \"00d..-\""}}
+{"in":"++ +E-","int":{"error":"n is not an integer: \"++ +E-\""},"dec":{"error":"n is not a decimal: \"++ +E-\""}}
+{"in":"_","int":{"error":"n is not an integer: \"_\""},"dec":{"error":"n is not a decimal: \"_\""}}
+{"in":"0+","int":{"error":"n is not an integer: \"0+\""},"dec":{"error":"n is not a decimal: \"0+\""}}
+{"in":"d-0d..3","int":{"error":"n is not an integer: \"d-0d..3\""},"dec":{"error":"n is not a decimal: \"d-0d..3\""}}
+{"in":"0+.5_","int":{"error":"n is not an integer: \"0+.5_\""},"dec":{"error":"n is not a decimal: \"0+.5_\""}}
+{"in":"-95_ ","int":{"error":"n is not an integer: \"-95_ \""},"dec":{"ok":"-95.0"}}
+{"in":"3+5-00","int":{"error":"n is not an integer: \"3+5-00\""},"dec":{"error":"n is not a decimal: \"3+5-00\""}}
+{"in":"13-E_d","int":{"error":"n is not an integer: \"13-E_d\""},"dec":{"error":"n is not a decimal: \"13-E_d\""}}
+{"in":".1e5","int":{"error":"n is not an integer: \".1e5\""},"dec":{"ok":"10000.0"}}
+{"in":"+d1-3","int":{"error":"n is not an integer: \"+d1-3\""},"dec":{"error":"n is not a decimal: \"+d1-3\""}}
+{"in":"591_53E","int":{"error":"n is not an integer: \"591_53E\""},"dec":{"error":"n is not a decimal: \"591_53E\""}}
+{"in":".d_","int":{"error":"n is not an integer: \".d_\""},"dec":{"error":"n is not a decimal: \".d_\""}}
+{"in":" _-","int":{"error":"n is not an integer: \" _-\""},"dec":{"error":"n is not a decimal: \" _-\""}}
+{"in":"0.5153","int":{"error":"n is not an integer: \"0.5153\""},"dec":{"ok":"0.5153"}}
+{"in":"  ","int":{"error":"n is blank"},"dec":{"error":"n is not a decimal: \"  \""}}
+{"in":" -00 ","int":{"ok":"0"},"dec":{"ok":"-0.0"}}
+{"in":"d3","int":{"error":"n is not an integer: \"d3\""},"dec":{"error":"n is not a decimal: \"d3\""}}
+{"in":"-E+E","int":{"error":"n is not an integer: \"-E+E\""},"dec":{"error":"n is not a decimal: \"-E+E\""}}
+{"in":"E00","int":{"error":"n is not an integer: \"E00\""},"dec":{"error":"n is not a decimal: \"E00\""}}
+{"in":".","int":{"error":"n is not an integer: \".\""},"dec":{"error":"n is not a decimal: \".\""}}
+{"in":"d5","int":{"error":"n is not an integer: \"d5\""},"dec":{"error":"n is not a decimal: \"d5\""}}
+{"in":"9001","int":{"ok":"9001"},"dec":{"ok":"9001.0"}}
+{"in":" 00","int":{"ok":"0"},"dec":{"ok":"0.0"}}
+{"in":".00","int":{"error":"n is not an integer: \".00\""},"dec":{"ok":"0.0"}}
+{"in":"+5E1","int":{"error":"n is not an integer: \"+5E1\""},"dec":{"ok":"50.0"}}
+{"in":" 9 3 ","int":{"error":"n is not an integer: \" 9 3 \""},"dec":{"error":"n is not a decimal: \" 9 3 \""}}
+{"in":"_5","int":{"error":"n is not an integer: \"_5\""},"dec":{"error":"n is not a decimal: \"_5\""}}
+{"in":"3_09_E00","int":{"error":"n is not an integer: \"3_09_E00\""},"dec":{"error":"n is not a decimal: \"3_09_E00\""}}
+{"in":"195e","int":{"error":"n is not an integer: \"195e\""},"dec":{"error":"n is not a decimal: \"195e\""}}
+{"in":".d50_d","int":{"error":"n is not an integer: \".d50_d\""},"dec":{"error":"n is not a decimal: \".d50_d\""}}
+{"in":"-9e-","int":{"error":"n is not an integer: \"-9e-\""},"dec":{"error":"n is not a decimal: \"-9e-\""}}
+{"in":"0++005","int":{"error":"n is not an integer: \"0++005\""},"dec":{"error":"n is not a decimal: \"0++005\""}}
+{"in":"-E00.00e-","int":{"error":"n is not an integer: \"-E00.00e-\""},"dec":{"error":"n is not a decimal: \"-E00.00e-\""}}
+{"in":"3e1.00E","int":{"error":"n is not an integer: \"3e1.00E\""},"dec":{"error":"n is not a decimal: \"3e1.00E\""}}
+{"in":"E+-59-","int":{"error":"n is not an integer: \"E+-59-\""},"dec":{"error":"n is not a decimal: \"E+-59-\""}}
+{"in":"1-","int":{"error":"n is not an integer: \"1-\""},"dec":{"error":"n is not a decimal: \"1-\""}}
+{"in":"d1","int":{"error":"n is not an integer: \"d1\""},"dec":{"error":"n is not a decimal: \"d1\""}}
+{"in":"-0+","int":{"error":"n is not an integer: \"-0+\""},"dec":{"error":"n is not a decimal: \"-0+\""}}
+{"in":"3000ed","int":{"error":"n is not an integer: \"3000ed\""},"dec":{"error":"n is not a decimal: \"3000ed\""}}
+{"in":"++..0","int":{"error":"n is not an integer: \"++..0\""},"dec":{"error":"n is not a decimal: \"++..0\""}}
+{"in":"de+_1","int":{"error":"n is not an integer: \"de+_1\""},"dec":{"error":"n is not a decimal: \"de+_1\""}}
+{"in":"99 d","int":{"error":"n is not an integer: \"99 d\""},"dec":{"error":"n is not a decimal: \"99 d\""}}
+{"in":"++9500","int":{"error":"n is not an integer: \"++9500\""},"dec":{"error":"n is not a decimal: \"++9500\""}}
+{"in":"53_","int":{"error":"n is not an integer: \"53_\""},"dec":{"ok":"53.0"}}
+{"in":"000 0 1-","int":{"error":"n is not an integer: \"000 0 1-\""},"dec":{"error":"n is not a decimal: \"000 0 1-\""}}
+{"in":"E.5 5","int":{"error":"n is not an integer: \"E.5 5\""},"dec":{"error":"n is not a decimal: \"E.5 5\""}}
+{"in":"009900","int":{"ok":"9900"},"dec":{"ok":"9900.0"}}
+{"in":"003e++","int":{"error":"n is not an integer: \"003e++\""},"dec":{"error":"n is not a decimal: \"003e++\""}}
+{"in":"3d00-510","int":{"error":"n is not an integer: \"3d00-510\""},"dec":{"error":"n is not a decimal: \"3d00-510\""}}
+{"in":"1deeEd_","int":{"error":"n is not an integer: \"1deeEd_\""},"dec":{"error":"n is not a decimal: \"1deeEd_\""}}
+{"in":"d000","int":{"error":"n is not an integer: \"d000\""},"dec":{"error":"n is not a decimal: \"d000\""}}
+{"in":"_0..","int":{"error":"n is not an integer: \"_0..\""},"dec":{"error":"n is not a decimal: \"_0..\""}}
+{"in":"_.0E_d","int":{"error":"n is not an integer: \"_.0E_d\""},"dec":{"error":"n is not a decimal: \"_.0E_d\""}}
+{"in":"d+d59","int":{"error":"n is not an integer: \"d+d59\""},"dec":{"error":"n is not a decimal: \"d+d59\""}}
+{"in":"0000","int":{"ok":"0"},"dec":{"ok":"0.0"}}
+{"in":"0 1","int":{"error":"n is not an integer: \"0 1\""},"dec":{"error":"n is not a decimal: \"0 1\""}}
+{"in":"053","int":{"ok":"53"},"dec":{"ok":"53.0"}}
+{"in":"99+E9E00","int":{"error":"n is not an integer: \"99+E9E00\""},"dec":{"error":"n is not a decimal: \"99+E9E00\""}}
+{"in":"E++055","int":{"error":"n is not an integer: \"E++055\""},"dec":{"error":"n is not a decimal: \"E++055\""}}
+{"in":" 9E","int":{"error":"n is not an integer: \" 9E\""},"dec":{"error":"n is not a decimal: \" 9E\""}}
+{"in":"d3-0e9","int":{"error":"n is not an integer: \"d3-0e9\""},"dec":{"error":"n is not a decimal: \"d3-0e9\""}}
+{"in":"0e+5- ","int":{"error":"n is not an integer: \"0e+5- \""},"dec":{"error":"n is not a decimal: \"0e+5- \""}}
+{"in":"Ee3- 3 ","int":{"error":"n is not an integer: \"Ee3- 3 \""},"dec":{"error":"n is not a decimal: \"Ee3- 3 \""}}
+{"in":"d55e_5","int":{"error":"n is not an integer: \"d55e_5\""},"dec":{"error":"n is not a decimal: \"d55e_5\""}}
+{"in":"55de .","int":{"error":"n is not an integer: \"55de .\""},"dec":{"error":"n is not a decimal: \"55de .\""}}
+{"in":"3-E","int":{"error":"n is not an integer: \"3-E\""},"dec":{"error":"n is not a decimal: \"3-E\""}}
+{"in":"0590-e","int":{"error":"n is not an integer: \"0590-e\""},"dec":{"error":"n is not a decimal: \"0590-e\""}}
+{"in":"5","int":{"ok":"5"},"dec":{"ok":"5.0"}}
+{"in":"-00+e9++","int":{"error":"n is not an integer: \"-00+e9++\""},"dec":{"error":"n is not a decimal: \"-00+e9++\""}}
+{"in":"1E","int":{"error":"n is not an integer: \"1E\""},"dec":{"error":"n is not a decimal: \"1E\""}}
+{"in":"_e0Ed01","int":{"error":"n is not an integer: \"_e0Ed01\""},"dec":{"error":"n is not a decimal: \"_e0Ed01\""}}
+{"in":"05-","int":{"error":"n is not an integer: \"05-\""},"dec":{"error":"n is not a decimal: \"05-\""}}
+{"in":"00e+00","int":{"error":"n is not an integer: \"00e+00\""},"dec":{"ok":"0.0"}}
+{"in":"0 950","int":{"error":"n is not an integer: \"0 950\""},"dec":{"error":"n is not a decimal: \"0 950\""}}
+{"in":"eE-","int":{"error":"n is not an integer: \"eE-\""},"dec":{"error":"n is not a decimal: \"eE-\""}}
+{"in":".503dEe","int":{"error":"n is not an integer: \".503dEe\""},"dec":{"error":"n is not a decimal: \".503dEe\""}}
+{"in":"E+5151d","int":{"error":"n is not an integer: \"E+5151d\""},"dec":{"error":"n is not a decimal: \"E+5151d\""}}
+{"in":"-3e1","int":{"error":"n is not an integer: \"-3e1\""},"dec":{"ok":"-30.0"}}
+{"in":".+E ","int":{"error":"n is not an integer: \".+E \""},"dec":{"error":"n is not a decimal: \".+E \""}}
+{"in":"+0","int":{"ok":"0"},"dec":{"ok":"0.0"}}
+{"in":"E1e001d","int":{"error":"n is not an integer: \"E1e001d\""},"dec":{"error":"n is not a decimal: \"E1e001d\""}}
+{"in":"00-3 +","int":{"error":"n is not an integer: \"00-3 +\""},"dec":{"error":"n is not a decimal: \"00-3 +\""}}
+{"in":"1E+5 ","int":{"error":"n is not an integer: \"1E+5 \""},"dec":{"ok":"100000.0"}}
+{"in":"e00","int":{"error":"n is not an integer: \"e00\""},"dec":{"error":"n is not a decimal: \"e00\""}}
+{"in":"13e","int":{"error":"n is not an integer: \"13e\""},"dec":{"error":"n is not a decimal: \"13e\""}}
+{"in":".e +00","int":{"error":"n is not an integer: \".e +00\""},"dec":{"error":"n is not a decimal: \".e +00\""}}
+{"in":"Ee5-eE","int":{"error":"n is not an integer: \"Ee5-eE\""},"dec":{"error":"n is not a decimal: \"Ee5-eE\""}}
+{"in":".e- dEd","int":{"error":"n is not an integer: \".e- dEd\""},"dec":{"error":"n is not a decimal: \".e- dEd\""}}
+{"in":"d","int":{"error":"n is not an integer: \"d\""},"dec":{"error":"n is not a decimal: \"d\""}}
+{"in":"00e","int":{"error":"n is not an integer: \"00e\""},"dec":{"error":"n is not a decimal: \"00e\""}}
+{"in":"eE","int":{"error":"n is not an integer: \"eE\""},"dec":{"error":"n is not a decimal: \"eE\""}}
+{"in":" -00","int":{"ok":"0"},"dec":{"ok":"-0.0"}}
+{"in":"d00d0","int":{"error":"n is not an integer: \"d00d0\""},"dec":{"error":"n is not a decimal: \"d00d0\""}}
+{"in":"-0.E","int":{"error":"n is not an integer: \"-0.E\""},"dec":{"error":"n is not a decimal: \"-0.E\""}}
+{"in":"3e0._e3","int":{"error":"n is not an integer: \"3e0._e3\""},"dec":{"error":"n is not a decimal: \"3e0._e3\""}}
+{"in":"--+00.Ee","int":{"error":"n is not an integer: \"--+00.Ee\""},"dec":{"error":"n is not a decimal: \"--+00.Ee\""}}
+{"in":"9335_","int":{"error":"n is not an integer: \"9335_\""},"dec":{"ok":"9335.0"}}
+{"in":"-+","int":{"error":"n is not an integer: \"-+\""},"dec":{"error":"n is not a decimal: \"-+\""}}
+{"in":"e3. ","int":{"error":"n is not an integer: \"e3. \""},"dec":{"error":"n is not a decimal: \"e3. \""}}
+{"in":"00+300","int":{"error":"n is not an integer: \"00+300\""},"dec":{"error":"n is not a decimal: \"00+300\""}}
+{"in":"E1-9..5","int":{"error":"n is not an integer: \"E1-9..5\""},"dec":{"error":"n is not a decimal: \"E1-9..5\""}}
+{"in":".-+d- ","int":{"error":"n is not an integer: \".-+d- \""},"dec":{"error":"n is not a decimal: \".-+d- \""}}
+{"in":"+.d005","int":{"error":"n is not an integer: \"+.d005\""},"dec":{"error":"n is not a decimal: \"+.d005\""}}
+{"in":"_E0","int":{"error":"n is not an integer: \"_E0\""},"dec":{"error":"n is not a decimal: \"_E0\""}}
+{"in":"d 1E 005","int":{"error":"n is not an integer: \"d 1E 005\""},"dec":{"error":"n is not a decimal: \"d 1E 005\""}}
+{"in":".3001","int":{"error":"n is not an integer: \".3001\""},"dec":{"ok":"0.3001"}}
+{"in":" 009E3 -","int":{"error":"n is not an integer: \" 009E3 -\""},"dec":{"error":"n is not a decimal: \" 009E3 -\""}}
+{"in":"1+..E","int":{"error":"n is not an integer: \"1+..E\""},"dec":{"error":"n is not a decimal: \"1+..E\""}}
+{"in":"e19e9e","int":{"error":"n is not an integer: \"e19e9e\""},"dec":{"error":"n is not a decimal: \"e19e9e\""}}
+{"in":"1 dE-09","int":{"error":"n is not an integer: \"1 dE-09\""},"dec":{"error":"n is not a decimal: \"1 dE-09\""}}
+{"in":"009","int":{"ok":"9"},"dec":{"ok":"9.0"}}
+{"in":" d","int":{"error":"n is not an integer: \" d\""},"dec":{"error":"n is not a decimal: \" d\""}}
+{"in":"1_+1","int":{"error":"n is not an integer: \"1_+1\""},"dec":{"error":"n is not a decimal: \"1_+1\""}}
+{"in":"0__d-91","int":{"error":"n is not an integer: \"0__d-91\""},"dec":{"error":"n is not a decimal: \"0__d-91\""}}
+{"in":"_09900","int":{"error":"n is not an integer: \"_09900\""},"dec":{"error":"n is not a decimal: \"_09900\""}}
+{"in":"9..00E000","int":{"error":"n is not an integer: \"9..00E000\""},"dec":{"error":"n is not a decimal: \"9..00E000\""}}
+{"in":"1d_9d","int":{"error":"n is not an integer: \"1d_9d\""},"dec":{"error":"n is not a decimal: \"1d_9d\""}}
+{"in":"0_-00E0_","int":{"error":"n is not an integer: \"0_-00E0_\""},"dec":{"error":"n is not a decimal: \"0_-00E0_\""}}
+{"in":"9d+e","int":{"error":"n is not an integer: \"9d+e\""},"dec":{"error":"n is not a decimal: \"9d+e\""}}
+{"in":"E+0e0","int":{"error":"n is not an integer: \"E+0e0\""},"dec":{"error":"n is not a decimal: \"E+0e0\""}}
+{"in":"d3d+ _1","int":{"error":"n is not an integer: \"d3d+ _1\""},"dec":{"error":"n is not a decimal: \"d3d+ _1\""}}
+{"in":"_. 9-9","int":{"error":"n is not an integer: \"_. 9-9\""},"dec":{"error":"n is not a decimal: \"_. 9-9\""}}
+{"in":"53","int":{"ok":"53"},"dec":{"ok":"53.0"}}
+{"in":"+0.33 ","int":{"error":"n is not an integer: \"+0.33 \""},"dec":{"ok":"0.33"}}
+{"in":"0+E0+","int":{"error":"n is not an integer: \"0+E0+\""},"dec":{"error":"n is not a decimal: \"0+E0+\""}}
+{"in":"-_.e3.","int":{"error":"n is not an integer: \"-_.e3.\""},"dec":{"error":"n is not a decimal: \"-_.e3.\""}}
+{"in":" 9e-.","int":{"error":"n is not an integer: \" 9e-.\""},"dec":{"error":"n is not a decimal: \" 9e-.\""}}
+{"in":"01","int":{"ok":"1"},"dec":{"ok":"1.0"}}
+{"in":"00_300","int":{"ok":"300"},"dec":{"ok":"300.0"}}
+{"in":"E009Ed..","int":{"error":"n is not an integer: \"E009Ed..\""},"dec":{"error":"n is not a decimal: \"E009Ed..\""}}
+{"in":"E3e1","int":{"error":"n is not an integer: \"E3e1\""},"dec":{"error":"n is not a decimal: \"E3e1\""}}
+{"in":"5E3","int":{"error":"n is not an integer: \"5E3\""},"dec":{"ok":"5000.0"}}
+{"in":"5E","int":{"error":"n is not an integer: \"5E\""},"dec":{"error":"n is not a decimal: \"5E\""}}
+{"in":"35","int":{"ok":"35"},"dec":{"ok":"35.0"}}
+{"in":"e_0031","int":{"error":"n is not an integer: \"e_0031\""},"dec":{"error":"n is not a decimal: \"e_0031\""}}
+{"in":"E- ","int":{"error":"n is not an integer: \"E- \""},"dec":{"error":"n is not a decimal: \"E- \""}}
+{"in":"ee","int":{"error":"n is not an integer: \"ee\""},"dec":{"error":"n is not a decimal: \"ee\""}}
+{"in":"5e","int":{"error":"n is not an integer: \"5e\""},"dec":{"error":"n is not a decimal: \"5e\""}}
+{"in":"5EEde3","int":{"error":"n is not an integer: \"5EEde3\""},"dec":{"error":"n is not a decimal: \"5EEde3\""}}
+{"in":"1 E 5","int":{"error":"n is not an integer: \"1 E 5\""},"dec":{"error":"n is not a decimal: \"1 E 5\""}}
+{"in":"9d5.99","int":{"error":"n is not an integer: \"9d5.99\""},"dec":{"error":"n is not a decimal: \"9d5.99\""}}
+{"in":"e5--ee","int":{"error":"n is not an integer: \"e5--ee\""},"dec":{"error":"n is not a decimal: \"e5--ee\""}}
+{"in":"5ee +-5","int":{"error":"n is not an integer: \"5ee +-5\""},"dec":{"error":"n is not a decimal: \"5ee +-5\""}}
+{"in":"E_+. e","int":{"error":"n is not an integer: \"E_+. e\""},"dec":{"error":"n is not a decimal: \"E_+. e\""}}
+{"in":" 1331+","int":{"error":"n is not an integer: \" 1331+\""},"dec":{"error":"n is not a decimal: \" 1331+\""}}
+{"in":"+-19d","int":{"error":"n is not an integer: \"+-19d\""},"dec":{"error":"n is not a decimal: \"+-19d\""}}
+{"in":"51.e5-","int":{"error":"n is not an integer: \"51.e5-\""},"dec":{"error":"n is not a decimal: \"51.e5-\""}}
+{"in":" 90_","int":{"error":"n is not an integer: \" 90_\""},"dec":{"ok":"90.0"}}
+{"in":"+","int":{"error":"n is not an integer: \"+\""},"dec":{"error":"n is not a decimal: \"+\""}}
+{"in":"9E-+_.","int":{"error":"n is not an integer: \"9E-+_.\""},"dec":{"error":"n is not a decimal: \"9E-+_.\""}}
+{"in":"005","int":{"ok":"5"},"dec":{"ok":"5.0"}}
+{"in":"d_","int":{"error":"n is not an integer: \"d_\""},"dec":{"error":"n is not a decimal: \"d_\""}}
+{"in":"-d009955","int":{"error":"n is not an integer: \"-d009955\""},"dec":{"error":"n is not a decimal: \"-d009955\""}}
+{"in":"_ _","int":{"error":"n is not an integer: \"_ _\""},"dec":{"error":"n is not a decimal: \"_ _\""}}
+{"in":"e3Ee-","int":{"error":"n is not an integer: \"e3Ee-\""},"dec":{"error":"n is not a decimal: \"e3Ee-\""}}
+{"in":"33","int":{"ok":"33"},"dec":{"ok":"33.0"}}
+{"in":"003E9","int":{"error":"n is not an integer: \"003E9\""},"dec":{"ok":"3000000000.0"}}
+{"in":"1 111500","int":{"error":"n is not an integer: \"1 111500\""},"dec":{"error":"n is not a decimal: \"1 111500\""}}
+{"in":"9_1150-","int":{"error":"n is not an integer: \"9_1150-\""},"dec":{"error":"n is not a decimal: \"9_1150-\""}}
+{"in":"EEE","int":{"error":"n is not an integer: \"EEE\""},"dec":{"error":"n is not a decimal: \"EEE\""}}
+{"in":"+e","int":{"error":"n is not an integer: \"+e\""},"dec":{"error":"n is not a decimal: \"+e\""}}
+{"in":"1d.0001","int":{"error":"n is not an integer: \"1d.0001\""},"dec":{"error":"n is not a decimal: \"1d.0001\""}}
+{"in":"193","int":{"ok":"193"},"dec":{"ok":"193.0"}}
+{"in":"._E100d9","int":{"error":"n is not an integer: \"._E100d9\""},"dec":{"error":"n is not a decimal: \"._E100d9\""}}
+{"in":"0+0_50","int":{"error":"n is not an integer: \"0+0_50\""},"dec":{"error":"n is not a decimal: \"0+0_50\""}}
+{"in":"53ee+e9","int":{"error":"n is not an integer: \"53ee+e9\""},"dec":{"error":"n is not a decimal: \"53ee+e9\""}}
+{"in":"_3","int":{"error":"n is not an integer: \"_3\""},"dec":{"error":"n is not a decimal: \"_3\""}}
+{"in":"3+1e","int":{"error":"n is not an integer: \"3+1e\""},"dec":{"error":"n is not a decimal: \"3+1e\""}}
+{"in":"13E5","int":{"error":"n is not an integer: \"13E5\""},"dec":{"ok":"1300000.0"}}
+{"in":" E+_","int":{"error":"n is not an integer: \" E+_\""},"dec":{"error":"n is not a decimal: \" E+_\""}}
+{"in":"5.11","int":{"error":"n is not an integer: \"5.11\""},"dec":{"ok":"5.11"}}
+{"in":"+.5-+13","int":{"error":"n is not an integer: \"+.5-+13\""},"dec":{"error":"n is not a decimal: \"+.5-+13\""}}
+{"in":"EE.+.0.","int":{"error":"n is not an integer: \"EE.+.0.\""},"dec":{"error":"n is not a decimal: \"EE.+.0.\""}}
+{"in":"0090_","int":{"error":"n is not an integer: \"0090_\""},"dec":{"ok":"90.0"}}
+{"in":"1.005E.","int":{"error":"n is not an integer: \"1.005E.\""},"dec":{"error":"n is not a decimal: \"1.005E.\""}}
+{"in":"_d","int":{"error":"n is not an integer: \"_d\""},"dec":{"error":"n is not a decimal: \"_d\""}}
+{"in":"00E 155","int":{"error":"n is not an integer: \"00E 155\""},"dec":{"error":"n is not a decimal: \"00E 155\""}}
+{"in":"E 3e_","int":{"error":"n is not an integer: \"E 3e_\""},"dec":{"error":"n is not a decimal: \"E 3e_\""}}
+{"in":"e+E+9-","int":{"error":"n is not an integer: \"e+E+9-\""},"dec":{"error":"n is not a decimal: \"e+E+9-\""}}
+{"in":"---+","int":{"error":"n is not an integer: \"---+\""},"dec":{"error":"n is not a decimal: \"---+\""}}
+{"in":"-3","int":{"ok":"-3"},"dec":{"ok":"-3.0"}}
+{"in":"0_9009d1","int":{"error":"n is not an integer: \"0_9009d1\""},"dec":{"ok":"90090.0"}}
+{"in":"00- ","int":{"error":"n is not an integer: \"00- \""},"dec":{"error":"n is not a decimal: \"00- \""}}
+{"in":"0009d_","int":{"error":"n is not an integer: \"0009d_\""},"dec":{"error":"n is not a decimal: \"0009d_\""}}
+{"in":"Eed-","int":{"error":"n is not an integer: \"Eed-\""},"dec":{"error":"n is not a decimal: \"Eed-\""}}
+{"in":"+00","int":{"ok":"0"},"dec":{"ok":"0.0"}}
+{"in":"1e50d","int":{"error":"n is not an integer: \"1e50d\""},"dec":{"error":"n is not a decimal: \"1e50d\""}}
+{"in":"+E_++","int":{"error":"n is not an integer: \"+E_++\""},"dec":{"error":"n is not a decimal: \"+E_++\""}}
+{"in":"9-1-e","int":{"error":"n is not an integer: \"9-1-e\""},"dec":{"error":"n is not a decimal: \"9-1-e\""}}
+{"in":"d-001390","int":{"error":"n is not an integer: \"d-001390\""},"dec":{"error":"n is not a decimal: \"d-001390\""}}
+{"in":"_1E e1","int":{"error":"n is not an integer: \"_1E e1\""},"dec":{"error":"n is not a decimal: \"_1E e1\""}}
+{"in":"+19_ 90","int":{"error":"n is not an integer: \"+19_ 90\""},"dec":{"error":"n is not a decimal: \"+19_ 90\""}}
+{"in":"00ee00","int":{"error":"n is not an integer: \"00ee00\""},"dec":{"error":"n is not a decimal: \"00ee00\""}}
+{"in":"E500","int":{"error":"n is not an integer: \"E500\""},"dec":{"error":"n is not a decimal: \"E500\""}}
+{"in":"1-00_3","int":{"error":"n is not an integer: \"1-00_3\""},"dec":{"error":"n is not a decimal: \"1-00_3\""}}
+{"in":"00+1-+","int":{"error":"n is not an integer: \"00+1-+\""},"dec":{"error":"n is not a decimal: \"00+1-+\""}}
+{"in":"+3_-E","int":{"error":"n is not an integer: \"+3_-E\""},"dec":{"error":"n is not a decimal: \"+3_-E\""}}
+{"in":"_+53","int":{"error":"n is not an integer: \"_+53\""},"dec":{"error":"n is not a decimal: \"_+53\""}}
+{"in":"- d","int":{"error":"n is not an integer: \"- d\""},"dec":{"error":"n is not a decimal: \"- d\""}}
+{"in":"+E9-e","int":{"error":"n is not an integer: \"+E9-e\""},"dec":{"error":"n is not a decimal: \"+E9-e\""}}
+{"in":"e00_5.. ","int":{"error":"n is not an integer: \"e00_5.. \""},"dec":{"error":"n is not a decimal: \"e00_5.. \""}}
+{"in":"10+","int":{"error":"n is not an integer: \"10+\""},"dec":{"error":"n is not a decimal: \"10+\""}}
+{"in":"+.1.._5","int":{"error":"n is not an integer: \"+.1.._5\""},"dec":{"error":"n is not a decimal: \"+.1.._5\""}}
+{"in":"_0e+e 00","int":{"error":"n is not an integer: \"_0e+e 00\""},"dec":{"error":"n is not a decimal: \"_0e+e 00\""}}
+{"in":"_-3e00","int":{"error":"n is not an integer: \"_-3e00\""},"dec":{"error":"n is not a decimal: \"_-3e00\""}}
+{"in":" 9","int":{"ok":"9"},"dec":{"ok":"9.0"}}
+{"in":"E59+3_","int":{"error":"n is not an integer: \"E59+3_\""},"dec":{"error":"n is not a decimal: \"E59+3_\""}}
+{"in":"9+_","int":{"error":"n is not an integer: \"9+_\""},"dec":{"error":"n is not a decimal: \"9+_\""}}
+{"in":"- 3 00e_","int":{"error":"n is not an integer: \"- 3 00e_\""},"dec":{"error":"n is not a decimal: \"- 3 00e_\""}}
+{"in":".35 ","int":{"error":"n is not an integer: \".35 \""},"dec":{"ok":"0.35"}}
+{"in":" 00+","int":{"error":"n is not an integer: \" 00+\""},"dec":{"error":"n is not a decimal: \" 00+\""}}
+{"in":"303e9d3","int":{"error":"n is not an integer: \"303e9d3\""},"dec":{"error":"n is not a decimal: \"303e9d3\""}}
+{"in":"+_1","int":{"error":"n is not an integer: \"+_1\""},"dec":{"error":"n is not a decimal: \"+_1\""}}
+{"in":".5-","int":{"error":"n is not an integer: \".5-\""},"dec":{"error":"n is not a decimal: \".5-\""}}
+{"in":"00E","int":{"error":"n is not an integer: \"00E\""},"dec":{"error":"n is not a decimal: \"00E\""}}
+{"in":".+E19e3","int":{"error":"n is not an integer: \".+E19e3\""},"dec":{"error":"n is not a decimal: \".+E19e3\""}}
+{"in":"55E-+00","int":{"error":"n is not an integer: \"55E-+00\""},"dec":{"error":"n is not a decimal: \"55E-+00\""}}
+{"in":"51_EE.","int":{"error":"n is not an integer: \"51_EE.\""},"dec":{"error":"n is not a decimal: \"51_EE.\""}}
+{"in":" .d9","int":{"error":"n is not an integer: \" .d9\""},"dec":{"error":"n is not a decimal: \" .d9\""}}
+{"in":"913_3","int":{"ok":"9133"},"dec":{"ok":"9133.0"}}
+{"in":"e0","int":{"error":"n is not an integer: \"e0\""},"dec":{"error":"n is not a decimal: \"e0\""}}
+{"in":"e19 -_9","int":{"error":"n is not an integer: \"e19 -_9\""},"dec":{"error":"n is not a decimal: \"e19 -_9\""}}
+{"in":"0.._1","int":{"error":"n is not an integer: \"0.._1\""},"dec":{"error":"n is not a decimal: \"0.._1\""}}
+{"in":"E1dE09","int":{"error":"n is not an integer: \"E1dE09\""},"dec":{"error":"n is not a decimal: \"E1dE09\""}}
+{"in":" E9-5","int":{"error":"n is not an integer: \" E9-5\""},"dec":{"error":"n is not a decimal: \" E9-5\""}}
+{"in":"+-0","int":{"error":"n is not an integer: \"+-0\""},"dec":{"error":"n is not a decimal: \"+-0\""}}
+{"in":"+e3_9+","int":{"error":"n is not an integer: \"+e3_9+\""},"dec":{"error":"n is not a decimal: \"+e3_9+\""}}
+{"in":"1+1+e-0","int":{"error":"n is not an integer: \"1+1+e-0\""},"dec":{"error":"n is not a decimal: \"1+1+e-0\""}}
+{"in":"_ ","int":{"error":"n is not an integer: \"_ \""},"dec":{"error":"n is not a decimal: \"_ \""}}
+{"in":" Ee","int":{"error":"n is not an integer: \" Ee\""},"dec":{"error":"n is not a decimal: \" Ee\""}}
+{"in":"9e5_","int":{"error":"n is not an integer: \"9e5_\""},"dec":{"error":"n is not a decimal: \"9e5_\""}}
+{"in":"dE_e","int":{"error":"n is not an integer: \"dE_e\""},"dec":{"error":"n is not a decimal: \"dE_e\""}}
+{"in":"00EE ","int":{"error":"n is not an integer: \"00EE \""},"dec":{"error":"n is not a decimal: \"00EE \""}}
+{"in":".d","int":{"error":"n is not an integer: \".d\""},"dec":{"error":"n is not a decimal: \".d\""}}
+{"in":"9+3","int":{"error":"n is not an integer: \"9+3\""},"dec":{"error":"n is not a decimal: \"9+3\""}}
+{"in":"e00eE","int":{"error":"n is not an integer: \"e00eE\""},"dec":{"error":"n is not a decimal: \"e00eE\""}}
+{"in":"e.5.00E","int":{"error":"n is not an integer: \"e.5.00E\""},"dec":{"error":"n is not a decimal: \"e.5.00E\""}}
+{"in":"E5e0","int":{"error":"n is not an integer: \"E5e0\""},"dec":{"error":"n is not a decimal: \"E5e0\""}}
+{"in":"-","int":{"error":"n is not an integer: \"-\""},"dec":{"error":"n is not a decimal: \"-\""}}
+{"in":"9e+dE","int":{"error":"n is not an integer: \"9e+dE\""},"dec":{"error":"n is not a decimal: \"9e+dE\""}}
+{"in":"+E_","int":{"error":"n is not an integer: \"+E_\""},"dec":{"error":"n is not a decimal: \"+E_\""}}
+{"in":"00-","int":{"error":"n is not an integer: \"00-\""},"dec":{"error":"n is not a decimal: \"00-\""}}
+{"in":"E151.","int":{"error":"n is not an integer: \"E151.\""},"dec":{"error":"n is not a decimal: \"E151.\""}}
+{"in":"dd_ ","int":{"error":"n is not an integer: \"dd_ \""},"dec":{"error":"n is not a decimal: \"dd_ \""}}
+{"in":" E.0+ ","int":{"error":"n is not an integer: \" E.0+ \""},"dec":{"error":"n is not a decimal: \" E.0+ \""}}
+{"in":"9-","int":{"error":"n is not an integer: \"9-\""},"dec":{"error":"n is not a decimal: \"9-\""}}
+{"in":"003","int":{"ok":"3"},"dec":{"ok":"3.0"}}
+{"in":"009+d_","int":{"error":"n is not an integer: \"009+d_\""},"dec":{"error":"n is not a decimal: \"009+d_\""}}
+{"in":"9+5","int":{"error":"n is not an integer: \"9+5\""},"dec":{"error":"n is not a decimal: \"9+5\""}}
+{"in":"9.","int":{"error":"n is not an integer: \"9.\""},"dec":{"ok":"9.0"}}
+{"in":"050000","int":{"ok":"50000"},"dec":{"ok":"50000.0"}}
+{"in":"000","int":{"ok":"0"},"dec":{"ok":"0.0"}}
+{"in":"1.3 5 ","int":{"error":"n is not an integer: \"1.3 5 \""},"dec":{"error":"n is not a decimal: \"1.3 5 \""}}
+{"in":"00_+","int":{"error":"n is not an integer: \"00_+\""},"dec":{"error":"n is not a decimal: \"00_+\""}}
+{"in":"d9","int":{"error":"n is not an integer: \"d9\""},"dec":{"error":"n is not a decimal: \"d9\""}}
+{"in":"_53_..9","int":{"error":"n is not an integer: \"_53_..9\""},"dec":{"error":"n is not a decimal: \"_53_..9\""}}
+{"in":"+-e+","int":{"error":"n is not an integer: \"+-e+\""},"dec":{"error":"n is not a decimal: \"+-e+\""}}
+{"in":"9.e0e","int":{"error":"n is not an integer: \"9.e0e\""},"dec":{"error":"n is not a decimal: \"9.e0e\""}}
+{"in":"e5.5dEe","int":{"error":"n is not an integer: \"e5.5dEe\""},"dec":{"error":"n is not a decimal: \"e5.5dEe\""}}
+{"in":".0e3","int":{"error":"n is not an integer: \".0e3\""},"dec":{"ok":"0.0"}}
+{"in":"00d-","int":{"error":"n is not an integer: \"00d-\""},"dec":{"error":"n is not a decimal: \"00d-\""}}
+{"in":" e","int":{"error":"n is not an integer: \" e\""},"dec":{"error":"n is not a decimal: \" e\""}}
+{"in":"+-","int":{"error":"n is not an integer: \"+-\""},"dec":{"error":"n is not a decimal: \"+-\""}}
+{"in":"19","int":{"ok":"19"},"dec":{"ok":"19.0"}}
+{"in":"0091+10.","int":{"error":"n is not an integer: \"0091+10.\""},"dec":{"error":"n is not a decimal: \"0091+10.\""}}
+{"in":".5-.","int":{"error":"n is not an integer: \".5-.\""},"dec":{"error":"n is not a decimal: \".5-.\""}}
+{"in":"e-9","int":{"error":"n is not an integer: \"e-9\""},"dec":{"error":"n is not a decimal: \"e-9\""}}
+{"in":".+","int":{"error":"n is not an integer: \".+\""},"dec":{"error":"n is not a decimal: \".+\""}}
+{"in":"93 dE","int":{"error":"n is not an integer: \"93 dE\""},"dec":{"error":"n is not a decimal: \"93 dE\""}}
+{"in":"11d+d_","int":{"error":"n is not an integer: \"11d+d_\""},"dec":{"error":"n is not a decimal: \"11d+d_\""}}
+{"in":"e15d1Ed","int":{"error":"n is not an integer: \"e15d1Ed\""},"dec":{"error":"n is not a decimal: \"e15d1Ed\""}}
+{"in":"3-9d","int":{"error":"n is not an integer: \"3-9d\""},"dec":{"error":"n is not a decimal: \"3-9d\""}}
+{"in":"51 13","int":{"error":"n is not an integer: \"51 13\""},"dec":{"error":"n is not a decimal: \"51 13\""}}
+{"in":"5  -e","int":{"error":"n is not an integer: \"5  -e\""},"dec":{"error":"n is not a decimal: \"5  -e\""}}
+{"in":".33.d","int":{"error":"n is not an integer: \".33.d\""},"dec":{"error":"n is not a decimal: \".33.d\""}}
+{"in":"9d","int":{"error":"n is not an integer: \"9d\""},"dec":{"error":"n is not a decimal: \"9d\""}}
+{"in":"E3. ","int":{"error":"n is not an integer: \"E3. \""},"dec":{"error":"n is not a decimal: \"E3. \""}}
+{"in":"3e._.E","int":{"error":"n is not an integer: \"3e._.E\""},"dec":{"error":"n is not a decimal: \"3e._.E\""}}
+{"in":"_ 113 d","int":{"error":"n is not an integer: \"_ 113 d\""},"dec":{"error":"n is not a decimal: \"_ 113 d\""}}
+{"in":"5de.5E","int":{"error":"n is not an integer: \"5de.5E\""},"dec":{"error":"n is not a decimal: \"5de.5E\""}}
+{"in":"+_53d3","int":{"error":"n is not an integer: \"+_53d3\""},"dec":{"error":"n is not a decimal: \"+_53d3\""}}
+{"in":"._9","int":{"error":"n is not an integer: \"._9\""},"dec":{"error":"n is not a decimal: \"._9\""}}
+{"in":"e++9e5","int":{"error":"n is not an integer: \"e++9e5\""},"dec":{"error":"n is not a decimal: \"e++9e5\""}}
+{"in":". 0.0.1","int":{"error":"n is not an integer: \". 0.0.1\""},"dec":{"error":"n is not a decimal: \". 0.0.1\""}}
+{"in":"55-0","int":{"error":"n is not an integer: \"55-0\""},"dec":{"error":"n is not a decimal: \"55-0\""}}
+{"in":"53_3+","int":{"error":"n is not an integer: \"53_3+\""},"dec":{"error":"n is not a decimal: \"53_3+\""}}
+{"in":"_d0ee9.","int":{"error":"n is not an integer: \"_d0ee9.\""},"dec":{"error":"n is not a decimal: \"_d0ee9.\""}}
+{"in":"3ed","int":{"error":"n is not an integer: \"3ed\""},"dec":{"error":"n is not a decimal: \"3ed\""}}
+{"in":"d+","int":{"error":"n is not an integer: \"d+\""},"dec":{"error":"n is not a decimal: \"d+\""}}
+{"in":"0013","int":{"ok":"13"},"dec":{"ok":"13.0"}}
+{"in":"ed","int":{"error":"n is not an integer: \"ed\""},"dec":{"error":"n is not a decimal: \"ed\""}}
+{"in":".E130. ","int":{"error":"n is not an integer: \".E130. \""},"dec":{"error":"n is not a decimal: \".E130. \""}}
+{"in":"d9 -5+","int":{"error":"n is not an integer: \"d9 -5+\""},"dec":{"error":"n is not a decimal: \"d9 -5+\""}}
+{"in":"+3.E00","int":{"error":"n is not an integer: \"+3.E00\""},"dec":{"ok":"3.0"}}
+{"in":"3-_91","int":{"error":"n is not an integer: \"3-_91\""},"dec":{"error":"n is not a decimal: \"3-_91\""}}
+{"in":"+-E-+_","int":{"error":"n is not an integer: \"+-E-+_\""},"dec":{"error":"n is not a decimal: \"+-E-+_\""}}
+{"in":"+_0+9","int":{"error":"n is not an integer: \"+_0+9\""},"dec":{"error":"n is not a decimal: \"+_0+9\""}}
+{"in":"001e","int":{"error":"n is not an integer: \"001e\""},"dec":{"error":"n is not a decimal: \"001e\""}}
+{"in":"1++","int":{"error":"n is not an integer: \"1++\""},"dec":{"error":"n is not a decimal: \"1++\""}}
+{"in":"1e.E.","int":{"error":"n is not an integer: \"1e.E.\""},"dec":{"error":"n is not a decimal: \"1e.E.\""}}
+{"in":"1 ","int":{"ok":"1"},"dec":{"ok":"1.0"}}
+{"in":" E","int":{"error":"n is not an integer: \" E\""},"dec":{"error":"n is not a decimal: \" E\""}}
+{"in":"+3-0 05","int":{"error":"n is not an integer: \"+3-0 05\""},"dec":{"error":"n is not a decimal: \"+3-0 05\""}}
+{"in":"5_ 5-","int":{"error":"n is not an integer: \"5_ 5-\""},"dec":{"error":"n is not a decimal: \"5_ 5-\""}}
+{"in":"e+e+.5","int":{"error":"n is not an integer: \"e+e+.5\""},"dec":{"error":"n is not a decimal: \"e+e+.5\""}}
+{"in":"d00d1dd+","int":{"error":"n is not an integer: \"d00d1dd+\""},"dec":{"error":"n is not a decimal: \"d00d1dd+\""}}
+{"in":"_35_91","int":{"error":"n is not an integer: \"_35_91\""},"dec":{"error":"n is not a decimal: \"_35_91\""}}
+{"in":"5Ed+-5","int":{"error":"n is not an integer: \"5Ed+-5\""},"dec":{"error":"n is not a decimal: \"5Ed+-5\""}}
+{"in":"5dd+","int":{"error":"n is not an integer: \"5dd+\""},"dec":{"error":"n is not a decimal: \"5dd+\""}}
+{"in":"+00d95","int":{"error":"n is not an integer: \"+00d95\""},"dec":{"ok":"0.0"}}
+{"in":"0e1+","int":{"error":"n is not an integer: \"0e1+\""},"dec":{"error":"n is not a decimal: \"0e1+\""}}
+{"in":"00-3e","int":{"error":"n is not an integer: \"00-3e\""},"dec":{"error":"n is not a decimal: \"00-3e\""}}
+{"in":" 009+09","int":{"error":"n is not an integer: \" 009+09\""},"dec":{"error":"n is not a decimal: \" 009+09\""}}
+{"in":"-1e ","int":{"error":"n is not an integer: \"-1e \""},"dec":{"error":"n is not a decimal: \"-1e \""}}
+{"in":" d_00000","int":{"error":"n is not an integer: \" d_00000\""},"dec":{"error":"n is not a decimal: \" d_00000\""}}
+{"in":"-_3","int":{"error":"n is not an integer: \"-_3\""},"dec":{"error":"n is not a decimal: \"-_3\""}}
+{"in":" +1","int":{"ok":"1"},"dec":{"ok":"1.0"}}
+{"in":"ddd1 ","int":{"error":"n is not an integer: \"ddd1 \""},"dec":{"error":"n is not a decimal: \"ddd1 \""}}
+{"in":"1 .1e","int":{"error":"n is not an integer: \"1 .1e\""},"dec":{"error":"n is not a decimal: \"1 .1e\""}}
+{"in":"+5_d+","int":{"error":"n is not an integer: \"+5_d+\""},"dec":{"error":"n is not a decimal: \"+5_d+\""}}
+{"in":"01.","int":{"error":"n is not an integer: \"01.\""},"dec":{"ok":"1.0"}}
+{"in":"--e0","int":{"error":"n is not an integer: \"--e0\""},"dec":{"error":"n is not a decimal: \"--e0\""}}
+{"in":".00e-9","int":{"error":"n is not an integer: \".00e-9\""},"dec":{"ok":"0.0"}}
+{"in":"5d33","int":{"error":"n is not an integer: \"5d33\""},"dec":{"ok":"5000000000000000000000000000000000.0"}}
+{"in":"3-005+e","int":{"error":"n is not an integer: \"3-005+e\""},"dec":{"error":"n is not a decimal: \"3-005+e\""}}
+{"in":"9e3d.","int":{"error":"n is not an integer: \"9e3d.\""},"dec":{"error":"n is not a decimal: \"9e3d.\""}}
+{"in":"Ed","int":{"error":"n is not an integer: \"Ed\""},"dec":{"error":"n is not a decimal: \"Ed\""}}
+{"in":".51.","int":{"error":"n is not an integer: \".51.\""},"dec":{"error":"n is not a decimal: \".51.\""}}
+{"in":"d1.","int":{"error":"n is not an integer: \"d1.\""},"dec":{"error":"n is not a decimal: \"d1.\""}}
+{"in":"e.5.5","int":{"error":"n is not an integer: \"e.5.5\""},"dec":{"error":"n is not a decimal: \"e.5.5\""}}
+{"in":"d300","int":{"error":"n is not an integer: \"d300\""},"dec":{"error":"n is not a decimal: \"d300\""}}
+{"in":"09.0_","int":{"error":"n is not an integer: \"09.0_\""},"dec":{"error":"n is not a decimal: \"09.0_\""}}
+{"in":"3E ","int":{"error":"n is not an integer: \"3E \""},"dec":{"error":"n is not a decimal: \"3E \""}}
+{"in":"3E_-1","int":{"error":"n is not an integer: \"3E_-1\""},"dec":{"error":"n is not a decimal: \"3E_-1\""}}
+{"in":"d.0 391","int":{"error":"n is not an integer: \"d.0 391\""},"dec":{"error":"n is not a decimal: \"d.0 391\""}}
+{"in":"3E009d","int":{"error":"n is not an integer: \"3E009d\""},"dec":{"error":"n is not a decimal: \"3E009d\""}}
+{"in":".00E","int":{"error":"n is not an integer: \".00E\""},"dec":{"error":"n is not a decimal: \".00E\""}}
+{"in":"9e.Ee","int":{"error":"n is not an integer: \"9e.Ee\""},"dec":{"error":"n is not a decimal: \"9e.Ee\""}}
+{"in":".-1","int":{"error":"n is not an integer: \".-1\""},"dec":{"error":"n is not a decimal: \".-1\""}}
+{"in":".E_d1e00","int":{"error":"n is not an integer: \".E_d1e00\""},"dec":{"error":"n is not a decimal: \".E_d1e00\""}}
+{"in":"e9","int":{"error":"n is not an integer: \"e9\""},"dec":{"error":"n is not a decimal: \"e9\""}}
+{"in":"009E53","int":{"error":"n is not an integer: \"009E53\""},"dec":{"ok":"900000000000000000000000000000000000000000000000000000.0"}}
+{"in":"09+.9d","int":{"error":"n is not an integer: \"09+.9d\""},"dec":{"error":"n is not a decimal: \"09+.9d\""}}
+{"in":" -e00","int":{"error":"n is not an integer: \" -e00\""},"dec":{"error":"n is not a decimal: \" -e00\""}}
+{"in":".EE5+","int":{"error":"n is not an integer: \".EE5+\""},"dec":{"error":"n is not a decimal: \".EE5+\""}}
+{"in":" 0Ed1","int":{"error":"n is not an integer: \" 0Ed1\""},"dec":{"error":"n is not a decimal: \" 0Ed1\""}}
+{"in":"E+ ","int":{"error":"n is not an integer: \"E+ \""},"dec":{"error":"n is not a decimal: \"E+ \""}}
+{"in":"09","int":{"ok":"9"},"dec":{"ok":"9.0"}}
+{"in":"900+9","int":{"error":"n is not an integer: \"900+9\""},"dec":{"error":"n is not a decimal: \"900+9\""}}
+{"in":"E0000","int":{"error":"n is not an integer: \"E0000\""},"dec":{"error":"n is not a decimal: \"E0000\""}}
+{"in":".35","int":{"error":"n is not an integer: \".35\""},"dec":{"ok":"0.35"}}
+{"in":"510d+ ","int":{"error":"n is not an integer: \"510d+ \""},"dec":{"error":"n is not a decimal: \"510d+ \""}}
+{"in":"300.","int":{"error":"n is not an integer: \"300.\""},"dec":{"ok":"300.0"}}
+{"in":" -500","int":{"ok":"-500"},"dec":{"ok":"-500.0"}}
+{"in":"e-50","int":{"error":"n is not an integer: \"e-50\""},"dec":{"error":"n is not a decimal: \"e-50\""}}
+{"in":"9 9","int":{"error":"n is not an integer: \"9 9\""},"dec":{"error":"n is not a decimal: \"9 9\""}}
+{"in":"-.- 9","int":{"error":"n is not an integer: \"-.- 9\""},"dec":{"error":"n is not a decimal: \"-.- 9\""}}
+{"in":"_3 +-.1","int":{"error":"n is not an integer: \"_3 +-.1\""},"dec":{"error":"n is not a decimal: \"_3 +-.1\""}}
+{"in":"900 +00","int":{"error":"n is not an integer: \"900 +00\""},"dec":{"error":"n is not a decimal: \"900 +00\""}}
+{"in":"9+.- E00","int":{"error":"n is not an integer: \"9+.- E00\""},"dec":{"error":"n is not a decimal: \"9+.- E00\""}}
+{"in":"+30. 00_","int":{"error":"n is not an integer: \"+30. 00_\""},"dec":{"error":"n is not a decimal: \"+30. 00_\""}}
+{"in":".E","int":{"error":"n is not an integer: \".E\""},"dec":{"error":"n is not a decimal: \".E\""}}
+{"in":"_0095","int":{"error":"n is not an integer: \"_0095\""},"dec":{"error":"n is not a decimal: \"_0095\""}}
+{"in":"00+ ","int":{"error":"n is not an integer: \"00+ \""},"dec":{"error":"n is not a decimal: \"00+ \""}}
+{"in":" 1 159","int":{"error":"n is not an integer: \" 1 159\""},"dec":{"error":"n is not a decimal: \" 1 159\""}}
+{"in":"_e-500","int":{"error":"n is not an integer: \"_e-500\""},"dec":{"error":"n is not a decimal: \"_e-500\""}}
+{"in":"00.3","int":{"error":"n is not an integer: \"00.3\""},"dec":{"ok":"0.3"}}
+{"in":".E.30_d","int":{"error":"n is not an integer: \".E.30_d\""},"dec":{"error":"n is not a decimal: \".E.30_d\""}}
+{"in":"+_ d","int":{"error":"n is not an integer: \"+_ d\""},"dec":{"error":"n is not a decimal: \"+_ d\""}}
+{"in":"3-d_ ","int":{"error":"n is not an integer: \"3-d_ \""},"dec":{"error":"n is not a decimal: \"3-d_ \""}}
+{"in":"ded","int":{"error":"n is not an integer: \"ded\""},"dec":{"error":"n is not a decimal: \"ded\""}}
+{"in":"+0000e.","int":{"error":"n is not an integer: \"+0000e.\""},"dec":{"error":"n is not a decimal: \"+0000e.\""}}
+{"in":" 0+e","int":{"error":"n is not an integer: \" 0+e\""},"dec":{"error":"n is not a decimal: \" 0+e\""}}
+{"in":"ee5.","int":{"error":"n is not an integer: \"ee5.\""},"dec":{"error":"n is not a decimal: \"ee5.\""}}
+{"in":"E5","int":{"error":"n is not an integer: \"E5\""},"dec":{"error":"n is not a decimal: \"E5\""}}
+{"in":"5 ","int":{"ok":"5"},"dec":{"ok":"5.0"}}
+{"in":"0.E5","int":{"error":"n is not an integer: \"0.E5\""},"dec":{"ok":"0.0"}}
+{"in":"53-.13","int":{"error":"n is not an integer: \"53-.13\""},"dec":{"error":"n is not a decimal: \"53-.13\""}}
+{"in":"__-","int":{"error":"n is not an integer: \"__-\""},"dec":{"error":"n is not a decimal: \"__-\""}}
+{"in":" Ed","int":{"error":"n is not an integer: \" Ed\""},"dec":{"error":"n is not a decimal: \" Ed\""}}
+{"in":"d39de","int":{"error":"n is not an integer: \"d39de\""},"dec":{"error":"n is not a decimal: \"d39de\""}}
+{"in":"- .-_","int":{"error":"n is not an integer: \"- .-_\""},"dec":{"error":"n is not a decimal: \"- .-_\""}}
+{"in":"39+1","int":{"error":"n is not an integer: \"39+1\""},"dec":{"error":"n is not a decimal: \"39+1\""}}
+{"in":"10 e","int":{"error":"n is not an integer: \"10 e\""},"dec":{"error":"n is not a decimal: \"10 e\""}}
+{"in":"1d1","int":{"error":"n is not an integer: \"1d1\""},"dec":{"ok":"10.0"}}
+{"in":" +-1_","int":{"error":"n is not an integer: \" +-1_\""},"dec":{"error":"n is not a decimal: \" +-1_\""}}
+{"in":"+.001_","int":{"error":"n is not an integer: \"+.001_\""},"dec":{"error":"n is not a decimal: \"+.001_\""}}
+{"in":"5E090","int":{"error":"n is not an integer: \"5E090\""},"dec":{"ok":"5000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.0"}}
+{"in":"1593de","int":{"error":"n is not an integer: \"1593de\""},"dec":{"error":"n is not a decimal: \"1593de\""}}
+{"in":"+.e1-5e","int":{"error":"n is not an integer: \"+.e1-5e\""},"dec":{"error":"n is not a decimal: \"+.e1-5e\""}}
+{"in":"E0","int":{"error":"n is not an integer: \"E0\""},"dec":{"error":"n is not a decimal: \"E0\""}}
+{"in":"E 0_0e","int":{"error":"n is not an integer: \"E 0_0e\""},"dec":{"error":"n is not a decimal: \"E 0_0e\""}}
+{"in":"5e00.001","int":{"error":"n is not an integer: \"5e00.001\""},"dec":{"error":"n is not a decimal: \"5e00.001\""}}
+{"in":"+ ","int":{"error":"n is not an integer: \"+ \""},"dec":{"error":"n is not a decimal: \"+ \""}}
+{"in":"d5. _.","int":{"error":"n is not an integer: \"d5. _.\""},"dec":{"error":"n is not a decimal: \"d5. _.\""}}
+{"in":"35-d0000d","int":{"error":"n is not an integer: \"35-d0000d\""},"dec":{"error":"n is not a decimal: \"35-d0000d\""}}
+{"in":"395d","int":{"error":"n is not an integer: \"395d\""},"dec":{"error":"n is not a decimal: \"395d\""}}
+{"in":"30+","int":{"error":"n is not an integer: \"30+\""},"dec":{"error":"n is not a decimal: \"30+\""}}
+{"in":"3d._00E","int":{"error":"n is not an integer: \"3d._00E\""},"dec":{"error":"n is not a decimal: \"3d._00E\""}}
+{"in":"-.3","int":{"error":"n is not an integer: \"-.3\""},"dec":{"ok":"-0.3"}}
+{"in":"000+91","int":{"error":"n is not an integer: \"000+91\""},"dec":{"error":"n is not a decimal: \"000+91\""}}
+{"in":"+--d ","int":{"error":"n is not an integer: \"+--d \""},"dec":{"error":"n is not a decimal: \"+--d \""}}
+{"in":"0003001 5","int":{"error":"n is not an integer: \"0003001 5\""},"dec":{"error":"n is not a decimal: \"0003001 5\""}}
+{"in":"00+0e00 0","int":{"error":"n is not an integer: \"00+0e00 0\""},"dec":{"error":"n is not a decimal: \"00+0e00 0\""}}
+{"in":"0d59.1","int":{"error":"n is not an integer: \"0d59.1\""},"dec":{"error":"n is not a decimal: \"0d59.1\""}}
+{"in":".9.3 ","int":{"error":"n is not an integer: \".9.3 \""},"dec":{"error":"n is not a decimal: \".9.3 \""}}
+{"in":"19-_e1","int":{"error":"n is not an integer: \"19-_e1\""},"dec":{"error":"n is not a decimal: \"19-_e1\""}}
+{"in":" _E","int":{"error":"n is not an integer: \" _E\""},"dec":{"error":"n is not a decimal: \" _E\""}}
+{"in":"-Ed1","int":{"error":"n is not an integer: \"-Ed1\""},"dec":{"error":"n is not a decimal: \"-Ed1\""}}
+{"in":"5 00","int":{"error":"n is not an integer: \"5 00\""},"dec":{"error":"n is not a decimal: \"5 00\""}}
+{"in":"3E-_.00","int":{"error":"n is not an integer: \"3E-_.00\""},"dec":{"error":"n is not a decimal: \"3E-_.00\""}}
+{"in":"95","int":{"ok":"95"},"dec":{"ok":"95.0"}}
+{"in":"9e","int":{"error":"n is not an integer: \"9e\""},"dec":{"error":"n is not a decimal: \"9e\""}}
+{"in":".-9E","int":{"error":"n is not an integer: \".-9E\""},"dec":{"error":"n is not a decimal: \".-9E\""}}
+{"in":"-E3eE","int":{"error":"n is not an integer: \"-E3eE\""},"dec":{"error":"n is not a decimal: \"-E3eE\""}}
+{"in":"E--","int":{"error":"n is not an integer: \"E--\""},"dec":{"error":"n is not a decimal: \"E--\""}}
+{"in":"  .00","int":{"error":"n is not an integer: \"  .00\""},"dec":{"ok":"0.0"}}
+{"in":"-_00e","int":{"error":"n is not an integer: \"-_00e\""},"dec":{"error":"n is not a decimal: \"-_00e\""}}
+{"in":"_.d0.11","int":{"error":"n is not an integer: \"_.d0.11\""},"dec":{"error":"n is not a decimal: \"_.d0.11\""}}
+{"in":"1100","int":{"ok":"1100"},"dec":{"ok":"1100.0"}}
+{"in":"eE+_E..","int":{"error":"n is not an integer: \"eE+_E..\""},"dec":{"error":"n is not a decimal: \"eE+_E..\""}}
+{"in":"e05- ","int":{"error":"n is not an integer: \"e05- \""},"dec":{"error":"n is not a decimal: \"e05- \""}}
+{"in":"0013953","int":{"ok":"13953"},"dec":{"ok":"13953.0"}}
+{"in":". d","int":{"error":"n is not an integer: \". d\""},"dec":{"error":"n is not a decimal: \". d\""}}
+{"in":"+1","int":{"ok":"1"},"dec":{"ok":"1.0"}}
+{"in":"e0000","int":{"error":"n is not an integer: \"e0000\""},"dec":{"error":"n is not a decimal: \"e0000\""}}
+{"in":"E00300","int":{"error":"n is not an integer: \"E00300\""},"dec":{"error":"n is not a decimal: \"E00300\""}}
+{"in":"1+000","int":{"error":"n is not an integer: \"1+000\""},"dec":{"error":"n is not a decimal: \"1+000\""}}

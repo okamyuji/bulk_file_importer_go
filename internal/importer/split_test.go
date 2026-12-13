@@ -1,0 +1,109 @@
+package importer
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"maps"
+	"reflect"
+	"strings"
+	"testing"
+	"testing/iotest"
+
+	"github.com/okamyuji/bulk_file_importer_go/internal/rubycompat"
+	"github.com/okamyuji/bulk_file_importer_go/internal/storage"
+)
+
+func recorder() (map[string]string, PutFunc) {
+	saved := map[string]string{}
+	return saved, func(_ context.Context, key string, body []byte, _ storage.Object) error {
+		saved[key] = string(body)
+		return nil
+	}
+}
+
+func TestSplitCSV(t *testing.T) {
+	for name, tc := range map[string]struct {
+		in     string
+		saved  map[string]string
+		chunks []Chunk
+	}{
+		"repeats the header and skips blank lines": {"\ufeffh\n1\n\n \x00\n2\n3", map[string]string{"p/chunk_000000.csv": "h\n1\n2\n", "p/chunk_000001.csv": "h\n3"},
+			[]Chunk{{Key: "p/chunk_000000.csv", Start: 1, End: 2}, {Key: "p/chunk_000001.csv", Start: 3, End: 3}}},
+		"exactly one chunk": {"h\n1\n2\n", map[string]string{"p/chunk_000000.csv": "h\n1\n2\n"}, []Chunk{{Key: "p/chunk_000000.csv", Start: 1, End: 2}}},
+		"header only":       {"h", map[string]string{}, nil},
+	} {
+		t.Run(name, func(t *testing.T) {
+			saved, put := recorder()
+			s, err := splitCSV(t.Context(), strings.NewReader(tc.in), "p", 2, put)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !maps.Equal(saved, tc.saved) || !reflect.DeepEqual(s.Chunks, tc.chunks) {
+				t.Errorf("saved %q, chunks %+v", saved, s.Chunks)
+			}
+			if n := len(tc.chunks); n > 0 && s.Total != tc.chunks[n-1].End || n == 0 && s.Total != 0 {
+				t.Errorf("Total = %d", s.Total)
+			}
+		})
+	}
+}
+
+func TestSplitCSVErrors(t *testing.T) {
+	for in, want := range map[string]string{
+		"":               "FileImport::InputError: CSV is empty or has no header",
+		" \t\nx\n":       "FileImport::InputError: CSV is empty or has no header",
+		"h\nabc\xff\n":   "FileImport::InputError: CSV is not valid UTF-8",
+		"h\n \xffabc\n":  "FileImport::InputError: CSV is not valid UTF-8",
+		"h\na\xe3\x81\n": "FileImport::InputError: CSV is not valid UTF-8",
+	} {
+		_, put := recorder()
+		_, err := splitCSV(t.Context(), strings.NewReader(in), "p", 2, put)
+		e, ok := errors.AsType[*rubycompat.Error](err)
+		if !ok || e.Class+": "+e.Message != want {
+			t.Errorf("splitCSV(%q) error = %v, want %s", in, err, want)
+		}
+	}
+}
+
+func TestSplitBinary(t *testing.T) {
+	saved, put := recorder()
+	s, err := splitBinary(t.Context(), strings.NewReader("abcde"), "p", 2, put)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := map[string]string{"p/chunk_000000.bin": "ab", "p/chunk_000001.bin": "cd", "p/chunk_000002.bin": "e"}; !maps.Equal(saved, want) {
+		t.Errorf("saved %q", saved)
+	}
+	if last := s.Chunks[2]; s.Total != 5 || last.Start != 4 || last.End != 4 || last.Size != 1 {
+		t.Errorf("split = %+v", s)
+	}
+	if s.Checksum != "36bbe50ed96841d10443bcb670d6554f0a34b761be67ec9c4a8ad2c0c44ca42c" {
+		t.Errorf("Checksum = %s", s.Checksum)
+	}
+	if _, err := splitBinary(t.Context(), strings.NewReader(""), "p", 2, put); err == nil || err.Error() != "binary file is empty" {
+		t.Errorf("empty file: %v", err)
+	}
+}
+
+func TestSplitStopsOnReadAndSaveFailures(t *testing.T) {
+	boom := errors.New("boom")
+	_, put := recorder()
+	failing := func(context.Context, string, []byte, storage.Object) error { return boom }
+	for name, split := range map[string]func(context.Context, io.Reader, string, int, PutFunc) (Split, error){"csv": splitCSV, "binary": splitBinary} {
+		for label, tc := range map[string]struct {
+			r   io.Reader
+			put PutFunc
+		}{
+			"read":          {iotest.ErrReader(boom), put},
+			"read later":    {io.MultiReader(strings.NewReader("h\n1\n"), iotest.ErrReader(boom)), put},
+			"save":          {strings.NewReader("h\n1\n2\n3\n"), failing},
+			"save the last": {strings.NewReader("h\n1\n"), failing},
+		} {
+			if _, err := split(t.Context(), tc.r, "p", 2, tc.put); !errors.Is(err, boom) {
+				t.Error(fmt.Sprintf("%s %s: error = %v", name, label, err))
+			}
+		}
+	}
+}

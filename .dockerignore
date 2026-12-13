@@ -1,0 +1,10 @@
+*
+!cmd/
+!internal/
+!public/
+!frontend/
+!go.mod
+!go.sum
+frontend/node_modules/
+frontend/dist/
+frontend/e2e/

@@ -1,0 +1,22 @@
+allowBuilds:
+  esbuild: false
+strictDepBuilds: false
+overrides:
+  "brace-expansion@>=3.0.0 <5.0.12": "5.0.12"
+  "brace-expansion@<1.1.21": "1.1.21"
+  "nanoid@<3.3.17": "3.3.18"
+  esbuild: "0.28.1"
+  postcss: "^8.5.10"
+  "source-map-js@<1.2.2": "1.2.2"
+  "postcss-selector-parser@<7.1.6": "7.1.6"
+  'minimatch@>=10.0.0 <11.0.1': ^11.0.3
+
+# 公開から3日未満の版を取得しない。pnpm 11 は .npmrc の minimum-release-age を読まないため、ここに書く。
+minimumReleaseAge: 4320 # 60 * 24 * 3 = 3日（分）
+
+# 先に公開された版よりtrusted publisherやprovenanceの信頼の段階が下がった版を拒否し、installを失敗させる。
+# 侵害された可能性のある版の取得を防ぐ。
+trustPolicy: no-downgrade
+# 判定は公開日時だけで比べる。6.x系の保守版はprovenance付きの7.x系より後に公開されたため外す。
+trustPolicyExclude:
+  - "semver@6.3.1"
