@@ -181,6 +181,11 @@ func runAuth(c *client, secret string) {
 	for _, f := range [][2]string{{"depth 31", nested(31)}, {"depth 32", nested(32)}, {"4096 pairs", strings.Repeat("a=1&", 4095) + "a=1"}, {"4097 pairs", strings.Repeat("a=1&", 4096) + "a=1"}} {
 		c.do("form "+f[0], "POST", ses, H{"Content-Type": form, "Accept": "application/json"}, f[1])
 	}
+	for _, n := range []int{10240, 10241} {
+		c.json(fmt.Sprintf("query bytes %d", n), "GET", me+"?"+strings.Repeat("a", n), "", "")
+		c.do(fmt.Sprintf("header name bytes %d", n-9984), "GET", me, H{strings.Repeat("a", n-9984): "x"}, "")
+		c.do(fmt.Sprintf("header value bytes %d", n*8), "GET", me, H{"X-A": strings.Repeat("a", n*8)}, "")
+	}
 	for _, path := range []string{me, "/api/v1/file_imports/1", "/api/v1/file_imports/1/retry", "/api/v1/nope", "/nope"} {
 		c.json("broken query", "GET", path+"?a=%zz", c.vars["alice"], "")
 		c.json("broken query post", "POST", path+"?a=%zz", c.vars["alice"], "")

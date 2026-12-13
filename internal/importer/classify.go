@@ -70,7 +70,7 @@ func validHeader(r io.ReadSeeker, target string) (bool, error) {
 	if expected == nil {
 		return false, nil
 	}
-	line, err := bufio.NewReader(r).ReadString('\n')
+	line, err := bufio.NewReader(io.LimitReader(r, maxHeaderBytes)).ReadString('\n')
 	if err != nil && !errors.Is(err, io.EOF) {
 		return false, err
 	}

@@ -130,14 +130,14 @@ Railsアプリのデプロイ設定を引き継ぐときは、コンテナのコ
 
 | 元の部品 | 対応するパッケージ |
 |---|---|
-| Rack、Action Pack | `internal/web`、`internal/railscookie` |
+| Puma、Rack、Action Pack | `internal/web`、`internal/railscookie` |
 | Devise、devise-jwt、jwt | `internal/web`、`internal/jwt` |
 | Action Cable、Solid Cable | `internal/web`、`internal/cable` |
 | Solid Queue | `internal/queue` |
 | Active Storage、Marcel | `internal/store`、`internal/jobs`、`internal/marcel` |
 | csv | `internal/rcsv` |
 
-大きすぎる要求の扱いは元のアプリと一部で異なります。multipartの本文が上限を超えると、元のアプリは500を返しますが、このアプリは400を返します。JSONの本文は4MBまでしか受け付けません。
+大きすぎる要求の扱いは元のアプリと一部で異なります。multipartの本文が上限を超えると、元のアプリは500を返しますが、このアプリは400を返します。JSONの本文は1MBまでしか受け付けません。
 
 ## ライセンス
 

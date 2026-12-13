@@ -105,16 +105,26 @@ func nextRow(r *bufio.Reader) (string, error) {
 // InputError アップロードされたファイルの誤りのクラス名。文面は利用者にそのまま返る。
 const InputError = "FileImport::InputError"
 
+// LFのないファイルを1行として丸ごとメモリに読まないための上限。
+const (
+	maxHeaderBytes = 64 << 10
+	maxLineBytes   = 1 << 20
+)
+
 // openCSV BOMを読み飛ばし、見出し行を返す。
 func openCSV(r io.Reader) (*bufio.Reader, string, error) {
-	lines := bufio.NewReader(r)
+	lines := bufio.NewReaderSize(r, maxHeaderBytes)
 	if bom, _ := lines.Peek(3); string(bom) == "\ufeff" {
 		lines.Discard(3)
 	}
-	header, err := readLine(lines)
+	line, err := lines.ReadSlice('\n')
+	if errors.Is(err, bufio.ErrBufferFull) {
+		line, err = wholeRunes(line), nil
+	}
 	if err != nil && !errors.Is(err, io.EOF) {
 		return nil, "", err
 	}
+	header := string(line)
 	if blank, err := blankLine(header); err != nil {
 		return nil, "", err
 	} else if blank {
@@ -127,13 +137,32 @@ func openCSV(r io.Reader) (*bufio.Reader, string, error) {
 	return lines, header, nil
 }
 
+// wholeRunes 長さで切った末尾の、途中までの文字を除く。
+func wholeRunes(b []byte) []byte {
+	for n := len(b); n > len(b)-utf8.UTFMax && n > 0; n-- {
+		if utf8.Valid(b[:n]) {
+			return b[:n]
+		}
+	}
+	return b
+}
+
 // readLine 改行を含む1行を返す。読むものがなければio.EOFを返す。
 func readLine(r *bufio.Reader) (string, error) {
-	line, err := r.ReadString('\n')
-	if line != "" && errors.Is(err, io.EOF) {
-		return line, nil
+	var line []byte
+	for {
+		part, err := r.ReadSlice('\n')
+		if line = append(line, part...); len(line) > maxLineBytes {
+			return "", rubycompat.Errorf(InputError, "CSV line is longer than 1 MB")
+		}
+		if errors.Is(err, bufio.ErrBufferFull) {
+			continue
+		}
+		if len(line) > 0 && errors.Is(err, io.EOF) {
+			err = nil
+		}
+		return string(line), err
 	}
-	return line, err
 }
 
 // blankLine String#stripが空になるかどうか。

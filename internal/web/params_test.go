@@ -63,11 +63,12 @@ func TestParamsLimits(t *testing.T) {
 		"json depth":      {input{"", "application/json", array(100)}, input{"", "application/json", array(101)}},
 		"json objects":    {input{"", "application/json", strings.Repeat(`{"a":`, 100) + "1" + strings.Repeat("}", 100)}, input{"", "application/json", strings.Repeat(`{"a":`, 101) + "1" + strings.Repeat("}", 101)}},
 		"json empty leaf": {input{"", "application/json", strings.Repeat("[", 101) + strings.Repeat("]", 101)}, input{"", "application/json", strings.Repeat("[", 102) + strings.Repeat("]", 102)}},
+		"json bytes":      {input{"", "application/json", strings.Repeat(" ", 1<<20-1) + "1"}, input{"", "application/json", strings.Repeat(" ", 1<<20) + "1"}},
 		"form bytes":      {input{"", formType, "a=" + strings.Repeat("x", 4<<20-2)}, input{"", formType, "a=" + strings.Repeat("x", 4<<20-1)}},
 		"parts":           {multipartInput(4095, 1, false), multipartInput(4096, 1, false)},
 		"files":           {multipartInput(127, 1, true), multipartInput(128, 1, true)},
-		"total of fields": {multipartInput(4, 4<<20, false), multipartInput(5, 4<<20, false)},
-		"one field":       {multipartInput(1, 16<<20, false), multipartInput(1, 16<<20+1, false)},
+		"total of fields": {multipartInput(4, 4<<20-43, false), multipartInput(4, 4<<20-42, false)},
+		"one field":       {multipartInput(1, 16<<20-43, false), multipartInput(1, 16<<20-42, false)},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := parse(t, tc.ok.query, tc.ok.contentType, tc.ok.body); err != nil {
@@ -77,6 +78,74 @@ func TestParamsLimits(t *testing.T) {
 				t.Errorf("over the limit: err = %v", err)
 			}
 		})
+	}
+}
+
+func TestMultipartCountsHeaders(t *testing.T) {
+	name := strings.Repeat("n", 9<<20)
+	for label, disposition := range map[string]string{
+		"field names": `name="` + name + `"`,
+		"file names":  `name="f"; filename="` + name + `"`,
+		"ignored":     `filler="` + name + `"`,
+	} {
+		part := "--x\r\nContent-Disposition: form-data; " + disposition + "\r\n\r\n1\r\n"
+		for count, want := range map[int]error{1: nil, 2: errBadParams} {
+			if _, err := parse(t, "", "multipart/form-data; boundary=x", strings.Repeat(part, count)+"--x--\r\n"); err != want {
+				t.Errorf("%s x%d: err = %v, want %v", label, count, err, want)
+			}
+		}
+	}
+}
+
+type zeros struct{}
+
+func (zeros) Read(b []byte) (int, error) { return len(b), nil }
+
+func TestMultipartStopsAtTheBodyLimit(t *testing.T) {
+	body := io.MultiReader(strings.NewReader("--x\r\n\r\n"), io.LimitReader(zeros{}, 10<<30), strings.NewReader("\r\n--x--\r\n"))
+	r := httptest.NewRequest(http.MethodPost, "/", body)
+	r.Header.Set("Content-Type", "multipart/form-data; boundary=x")
+	if _, _, err := parseParams(r); err != errBadParams {
+		t.Errorf("err = %v", err)
+	}
+}
+
+func TestOversizedRequestHeadsAreRejected(t *testing.T) {
+	long := func(n int) string { return strings.Repeat("a", n) }
+	for name, tc := range map[string]struct {
+		uri, header, value string
+		want               bool
+	}{
+		"query at the limit": {"/?" + long(10240), "X-A", "", false},
+		"query":              {"/?" + long(10241), "X-A", "", true},
+		"path at the limit":  {"/" + long(8191), "X-A", "", false},
+		"path":               {"/" + long(8192), "X-A", "", true},
+		"uri at the limit":   {"/" + long(4000) + "?" + long(8286), "X-A", "", false},
+		"uri":                {"/" + long(4000) + "?" + long(8287), "X-A", "", true},
+		"value at the limit": {"/", "X-A", long(81920), false},
+		"value":              {"/", "X-A", long(81921), true},
+		"name at the limit":  {"/", long(256), "", false},
+		"name":               {"/", long(257), "", true},
+	} {
+		r := httptest.NewRequest(http.MethodGet, tc.uri, nil)
+		r.Header = http.Header{tc.header: {tc.value}}
+		if got := oversizedHead(r); got != tc.want {
+			t.Errorf("%s: %v", name, got)
+		}
+	}
+	r := httptest.NewRequest(http.MethodGet, "/", nil)
+	r.Header = http.Header{"A": {long(57339)}, "B": {long(57339)}}
+	if oversizedHead(r) {
+		t.Error("headers at the limit are rejected")
+	}
+	r.Header.Set("B", long(57340))
+	if !oversizedHead(r) {
+		t.Error("headers over the limit are accepted")
+	}
+	w := httptest.NewRecorder()
+	(&Server{}).ServeHTTP(w, r)
+	if w.Code != http.StatusBadRequest || w.Body.Len() != 0 || w.Header().Get("Connection") != "close" {
+		t.Errorf("response = %d %q %v", w.Code, w.Body, w.Header())
 	}
 }
 

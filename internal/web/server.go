@@ -105,6 +105,11 @@ var (
 )
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if oversizedHead(r) {
+		w.Header().Set("Connection", "close")
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
 	if !slices.Contains(knownMethods, r.Method) {
 		w.WriteHeader(http.StatusNotImplemented)
 		return

@@ -71,6 +71,46 @@ func TestSplitCSVErrors(t *testing.T) {
 	}
 }
 
+func TestHeaderWithoutLFIsNotReadWhole(t *testing.T) {
+	for _, text := range []string{"", "a", "aa", "aaa", "aaaa", "aaaaa"} {
+		in := strings.NewReader("h1,h2\r" + text + strings.Repeat("あ,1\r", 100_000))
+		size := in.Len()
+		_, put := recorder()
+		if _, err := splitCSV(t.Context(), in, "p", 2, put); err == nil || err.Error() != "CSV lines must end with LF or CRLF" {
+			t.Errorf("error = %v", err)
+		}
+		if read := size - in.Len(); read > 100_000 {
+			t.Errorf("read %d bytes", read)
+		}
+	}
+}
+
+func TestLinesLongerThanTheLimitAreRejected(t *testing.T) {
+	long := func(n int) string { return "h\n" + strings.Repeat("x", n) + "\ny\n" }
+	_, put := recorder()
+	if s, err := splitCSV(t.Context(), strings.NewReader(long(1<<20-1)), "p", 9, put); err != nil || s.Total != 2 {
+		t.Errorf("at the limit: %+v, %v", s, err)
+	}
+	for _, n := range []int{1 << 20, 4 << 20} {
+		in := strings.NewReader(long(n))
+		size := in.Len()
+		if _, err := splitCSV(t.Context(), in, "p", 9, put); err == nil || err.Error() != "CSV line is longer than 1 MB" {
+			t.Errorf("%d bytes: error = %v", n, err)
+		}
+		if read := size - in.Len(); read > 2<<20 {
+			t.Errorf("read %d bytes", read)
+		}
+	}
+}
+
+func TestLongHeaderWithLFIsReadWhole(t *testing.T) {
+	saved, put := recorder()
+	header := strings.Repeat("h", 60_000) + "\n"
+	if s, err := splitCSV(t.Context(), strings.NewReader(header+"1\n"), "p", 2, put); err != nil || s.Total != 1 || saved["p/chunk_000000.csv"] != header+"1\n" {
+		t.Errorf("error = %v", err)
+	}
+}
+
 func TestSplitBinary(t *testing.T) {
 	saved, put := recorder()
 	s, err := splitBinary(t.Context(), strings.NewReader("abcde"), "p", 2, put)

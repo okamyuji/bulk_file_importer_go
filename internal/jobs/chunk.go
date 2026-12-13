@@ -192,6 +192,11 @@ func (r *Runner) writeRows(ctx context.Context, f *store.FileImport, table strin
 		return err
 	}
 	for i := range csv.Rows {
+		// LFのファイルに混ざったCRは区切りにならず、次の行が余分な列として黙って消える。
+		if csv.HasExtra(i) {
+			failures = append(failures, rowFailure{Row: first + int64(i), Errors: []string{"row has more columns than the header"}})
+			continue
+		}
 		record, err := importer.MapRow(f.TargetKind, func(header string) *string { return csv.Get(i, header) }, f.IdempotencyKey, time.Now())
 		if rowErr, ok := errors.AsType[*importer.RowError](err); ok {
 			failures = append(failures, rowFailure{Row: first + int64(i), Errors: rowErr.Messages})

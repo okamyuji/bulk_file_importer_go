@@ -3,6 +3,7 @@ package rcsv
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -35,6 +36,12 @@ func (t Table) Get(row int, header string) *string {
 		}
 	}
 	return nil
+}
+
+// HasExtra 見出しより後ろの列に空白でない値があるかどうか。
+func (t Table) HasExtra(row int) bool {
+	fields := t.Rows[row]
+	return slices.ContainsFunc(fields[min(len(t.Headers), len(fields)):], func(f *string) bool { return f != nil && !rubycompat.Blank(*f) })
 }
 
 // MalformedError CSV::MalformedCSVErrorに当たる。

@@ -13,15 +13,25 @@ import (
 	"net/url"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/okamyuji/bulk_file_importer_go/internal/railsfmt"
 )
 
-// 認証の前に解析するため、1つの要求が使う資源を移植元と同じ値で抑える。
+// 認証の前に解析するため、1つの要求が使う資源を抑える。値はPuma、Rack、Railsに合わせた。
+// maxJSONBytesだけは元のアプリになく、JSONを受け取る利用者の登録とログインに足りる大きさとした。
 const (
-	maxBodyBytes   = 4 << 20
+	maxURIBytes         = 12 << 10
+	maxPathBytes        = 8 << 10
+	maxQueryBytes       = 10 << 10
+	maxHeaderNameBytes  = 256
+	maxHeaderValueBytes = 80 << 10
+	maxHeadersBytes     = 112 << 10
+
+	maxJSONBytes   = 1 << 20
+	maxFormBytes   = 4 << 20
 	maxQueryDepth  = 100
 	maxFormDepth   = 32
 	maxJSONDepth   = 100
@@ -29,6 +39,7 @@ const (
 	maxParts       = 4095
 	maxFiles       = 127
 	maxFieldsBytes = 16 << 20
+	maxMultipart   = 10 << 30
 )
 
 var errBadParams = errors.New("malformed parameters")
@@ -53,6 +64,31 @@ func (p params) text(key string) string {
 	return s
 }
 
+// headerBytes 改行を含めたヘッダーの大きさ。
+func headerBytes(h map[string][]string) int {
+	total := 0
+	for name, values := range h {
+		for _, v := range values {
+			total += len(name) + len(": ") + len(v) + len("\r\n")
+		}
+	}
+	return total
+}
+
+// oversizedHead URLかヘッダーが長すぎるかどうか。
+func oversizedHead(r *http.Request) bool {
+	path, query, _ := strings.Cut(r.RequestURI, "?")
+	if len(r.RequestURI) > maxURIBytes || len(path) > maxPathBytes || len(query) > maxQueryBytes || headerBytes(r.Header) > maxHeadersBytes {
+		return true
+	}
+	for name, values := range r.Header {
+		if len(name) > maxHeaderNameBytes || slices.ContainsFunc(values, func(v string) bool { return len(v) > maxHeaderValueBytes }) {
+			return true
+		}
+	}
+	return false
+}
+
 // parseParams クエリと本文を1つにまとめる。同じ名前は本文を優先する。
 func parseParams(r *http.Request) (p params, uploads []*upload, err error) {
 	p = params{}
@@ -67,7 +103,7 @@ func parseParams(r *http.Request) (p params, uploads []*upload, err error) {
 	case "application/x-www-form-urlencoded":
 		err = parseFormBody(body, r.Body)
 	case "multipart/form-data":
-		uploads, err = parseMultipart(body, r.Body, options["boundary"])
+		uploads, err = parseMultipart(body, http.MaxBytesReader(nil, r.Body, maxMultipart), options["boundary"])
 	}
 	for k, v := range body {
 		p[k] = v
@@ -87,7 +123,7 @@ func readField(r io.Reader, limit int) ([]byte, error) {
 }
 
 func parseJSON(p params, r io.Reader) error {
-	raw, err := readField(r, maxBodyBytes)
+	raw, err := readField(r, maxJSONBytes)
 	if err != nil {
 		return err
 	}
@@ -144,7 +180,7 @@ func jsonDepth(v any) int {
 }
 
 func parseFormBody(p params, r io.Reader) error {
-	raw, err := readField(r, maxBodyBytes)
+	raw, err := readField(r, maxFormBytes)
 	if err != nil {
 		return err
 	}
@@ -254,7 +290,8 @@ func parseMultipart(p params, body io.Reader, boundary string) (uploads []*uploa
 		if err != nil {
 			return uploads, errBadParams
 		}
-		if parts > maxParts {
+		// 名前とファイル名はメモリに残るため、フォームの値と合わせて数える。
+		if fieldBytes -= headerBytes(part.Header); parts > maxParts || fieldBytes < 0 {
 			return uploads, errBadParams
 		}
 		disposition := part.Header.Get("Content-Disposition")

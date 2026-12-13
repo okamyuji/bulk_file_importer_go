@@ -108,3 +108,15 @@ func TestParseLineMatchesRuby(t *testing.T) {
 		}
 	}
 }
+
+func TestHasExtraIgnoresBlankColumns(t *testing.T) {
+	for in, want := range map[string]bool{"a,b\n1,2\n": false, "a,b\n1\n": false, "a,b\n1,2,, \n": false, "a,b\n1,2,,x\n": true, "a,b\n1,m\r2,n\n": true} {
+		table, err := Parse(in, Liberal)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := table.HasExtra(0); got != want {
+			t.Errorf("HasExtra(%q) = %v", in, got)
+		}
+	}
+}
