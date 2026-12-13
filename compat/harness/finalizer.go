@@ -54,8 +54,8 @@ func runFinalizer(c *client, st *state) {
 		job := st.enqueueFinalizer(csv, s.id)
 		st.waitIdle()
 		fmt.Fprintf(c.out, "### finalizer %s\n%s\n", s.name, st.failure(job))
-		dumpTable(c.out, st.db, "file_imports", "WHERE id = "+s.id)
-		dumpTable(c.out, st.db, "binary_assets", "WHERE file_import_id = "+s.id)
+		dumpTable(c.out, st.db, "file_imports", "WHERE id = "+s.id, asIs)
+		dumpTable(c.out, st.db, "binary_assets", "WHERE file_import_id = "+s.id, asIs)
 		c.json("finalizer show "+s.name, "GET", path+"/"+s.id, c.vars["alice"], "")
 		restore()
 	}
